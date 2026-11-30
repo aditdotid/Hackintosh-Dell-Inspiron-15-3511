@@ -1,0 +1,454 @@
+{
+    "Motherboard": {
+        "Name": "DELL INSPIRON 15 3511",
+        "Chipset": "Tiger Lake-LP",
+        "Platform": "Laptop"
+    },
+    "BIOS": {
+        "Version": "1.48.0",
+        "Release Date": "06/25/2026",
+        "Firmware Type": "UEFI",
+        "Secure Boot": "Disabled",
+        "Above 4G Decoding": "Enabled"
+    },
+    "CPU": {
+        "Manufacturer": "Intel",
+        "Processor Name": "11th Gen Intel(R) Core(TM) i3-1115G4",
+        "Codename": "Tiger Lake-UP3",
+        "Core Count": "04",
+        "CPU Count": "01",
+        "SIMD Features": "SSE, SSE2, SSE3, SSSE3, SSE4.1, SSE4.2, AVX, AVX2"
+    },
+    "GPU": {
+        "Intel Corporation Tiger Lake-LP GT2 [UHD Graphics G4]": {
+            "Manufacturer": "Intel",
+            "Codename": "Tiger Lake",
+            "Device Type": "Integrated GPU",
+            "Bus Type": "PCI",
+            "Device ID": "8086-9A78",
+            "Subsystem ID": "0AB01028",
+            "PCI Path": "PciRoot(0x0)/Pci(0x2,0x0)",
+            "ACPI Path": "\\_SB.PC00.GFX0",
+            "Resizable BAR": "Disabled"
+        }
+    },
+    "Monitor": {
+        "AUO4199": {
+            "Connector Type": "eDP",
+            "Resolution": "1920x1080",
+            "Connected GPU": "Intel Corporation Tiger Lake-LP GT2 [UHD Graphics G4]"
+        }
+    },
+    "Network": {
+        "Realtek Semiconductor Co., Ltd. RTL8821CE 802.11ac PCIe Wireless Network Adapter": {
+            "Bus Type": "PCI",
+            "Device ID": "10EC-C821",
+            "Subsystem ID": "C82810EC"
+        }
+    },
+    "Sound": {
+        "Realtek ALC3204": {
+            "Bus Type": "HDAUDIO",
+            "Device ID": "10EC-0236",
+            "Subsystem ID": "10280AB0",
+            "Controller Device ID": "8086-A0C8",
+            "PCI Path": "PciRoot(0x0)/Pci(0x1f,0x3)",
+            "ACPI Path": "\\_SB.PC00.HDAS",
+            "Audio Endpoints": [
+                "ALC3204 Analog",
+                "HDMI 0",
+                "HDMI 1",
+                "HDMI 2",
+                "HDMI 3"
+            ]
+        },
+        "Intel Tigerlake HDMI": {
+            "Bus Type": "HDAUDIO",
+            "Device ID": "8086-2812",
+            "Subsystem ID": "80860101",
+            "Controller Device ID": "8086-A0C8"
+        },
+        "Realtek Semiconductor Corp. Bluetooth Radio": {
+            "Bus Type": "USB",
+            "Device ID": "0BDA-C829"
+        }
+    },
+    "USB Controllers": {
+        "Intel Corporation 500 Series Chipset Family On-Package USB 3.2 Gen 2x1 (10 Gbs) xHCI Host Controller": {
+            "Bus Type": "PCI",
+            "Device ID": "8086-A0ED",
+            "Subsystem ID": "0AB01028",
+            "PCI Path": "PciRoot(0x0)/Pci(0x14,0x0)",
+            "ACPI Path": "\\_SB.PC00.XHCI"
+        }
+    },
+    "Input": {
+        "G3 2.4G": {
+            "Bus Type": "USB",
+            "Device ID": "1D57-FA60"
+        },
+        "DELL0AB0:00 27C6:0D43 Mouse": {
+            "Bus Type": "ACPI",
+            "Device ID": "27C6-0D43",
+            "Device Type": "I2C"
+        },
+        "Video Bus": {
+            "Bus Type": "ACPI",
+            "Device": "VIDEOBUS",
+            "Device Type": "Keyboard"
+        },
+        "Intel HID events": {
+            "Bus Type": "ACPI",
+            "Device": "INTELHID",
+            "Device Type": "Keyboard"
+        },
+        "AT Translated Set 2 keyboard": {
+            "Bus Type": "ACPI",
+            "Device ID": "0001-0001",
+            "Device Type": "PS/2"
+        },
+        "Dell Privacy Driver": {
+            "Bus Type": "ACPI",
+            "Device": "DELLPRIV",
+            "Device Type": "Keyboard"
+        },
+        "Dell WMI hotkeys": {
+            "Bus Type": "ACPI",
+            "Device": "DELLWMIH",
+            "Device Type": "Keyboard"
+        },
+        "PS/2 Generic Mouse": {
+            "Bus Type": "ACPI",
+            "Device ID": "0002-0001",
+            "Device Type": "PS/2"
+        }
+    },
+    "Storage Controllers": {
+        "Shenzhen Longsys Electronics Co., Ltd. Lexar NM610 PRO NVME SSD (DRAM-less)": {
+            "Bus Type": "PCI",
+            "Device ID": "1D97-1202",
+            "Subsystem ID": "12021D97",
+            "PCI Path": "PciRoot(0x0)/Pci(0x1c,0x0)/Pci(0x0,0x0)",
+            "ACPI Path": "\\_SB.PC00.RP05.PXSX",
+            "Disk Drives": [
+                "Lexar SSD NM620 256GB"
+            ]
+        },
+        "Intel Corporation 500 Series Chipset Family On-Package SATA Controller (AHCI)": {
+            "Bus Type": "PCI",
+            "Device ID": "8086-A0D3",
+            "Subsystem ID": "0AB01028",
+            "PCI Path": "PciRoot(0x0)/Pci(0x17,0x0)",
+            "ACPI Path": "\\_SB.PC00.SAT0",
+            "Disk Drives": [
+                "WDC WD5000LPCX-2"
+            ]
+        }
+    },
+    "Bluetooth": {
+        "Realtek Semiconductor Corp. Bluetooth Radio": {
+            "Bus Type": "USB",
+            "Device ID": "0BDA-C829"
+        }
+    },
+    "System Devices": {
+        "Skin Temperature Sensor (U3)": {
+            "Bus Type": "ACPI",
+            "Device": "INTC1043",
+            "ACPI Path": "\\_SB.PC00.LPCB.ECDV.TSKN"
+        },
+        "INTC1040": {
+            "Bus Type": "ACPI",
+            "Device": "INTC1040",
+            "ACPI Path": "\\_SB.IETM"
+        },
+        "i2c_designware": {
+            "Bus Type": "PLATFORM",
+            "Device": "i2c_designware",
+            "ACPI Path": "\\_SB.PC00.I2C1"
+        },
+        "PNP0C14": {
+            "Bus Type": "ACPI",
+            "Device": "PNP0C14",
+            "ACPI Path": "\\_SB.WFDE"
+        },
+        "alarmtimer": {
+            "Bus Type": "PLATFORM",
+            "Device": "alarmtimer"
+        },
+        "iTCO_wdt": {
+            "Bus Type": "PLATFORM",
+            "Device": "iTCO_wdt"
+        },
+        "PNP0C0D": {
+            "Bus Type": "ACPI",
+            "Device": "PNP0C0D",
+            "ACPI Path": "\\_SB.LID0"
+        },
+        "PNP0C09": {
+            "Bus Type": "ACPI",
+            "Device": "PNP0C09",
+            "ACPI Path": "\\_SB.PC00.LPCB.ECDV"
+        },
+        "PNP0C0A": {
+            "Bus Type": "ACPI",
+            "Device": "PNP0C0A",
+            "ACPI Path": "\\_SB.BAT0"
+        },
+        "kgdboc": {
+            "Bus Type": "PLATFORM",
+            "Device": "kgdboc"
+        },
+        "ACPI0003": {
+            "Bus Type": "ACPI",
+            "Device": "ACPI0003",
+            "ACPI Path": "\\_SB.AC__"
+        },
+        "acpi-cpufreq": {
+            "Bus Type": "PLATFORM",
+            "Device": "acpi-cpufreq"
+        },
+        "INT34C5": {
+            "Bus Type": "ACPI",
+            "Device": "INT34C5",
+            "ACPI Path": "\\_SB.GPI0"
+        },
+        "INT33A1": {
+            "Bus Type": "ACPI",
+            "Device": "INT33A1",
+            "ACPI Path": "\\_SB.PEPD"
+        },
+        "dcdbas": {
+            "Bus Type": "PLATFORM",
+            "Device": "dcdbas"
+        },
+        "INT3F0D": {
+            "Bus Type": "ACPI",
+            "Device": "INT3F0D",
+            "ACPI Path": "\\_SB.PC00.LPCB.CWDT"
+        },
+        "PNP0B00": {
+            "Bus Type": "ACPI",
+            "Device": "PNP0B00",
+            "ACPI Path": "\\_SB.PC00.LPCB.RTC_"
+        },
+        "PNP0C14_#1": {
+            "Bus Type": "ACPI",
+            "Device": "PNP0C14",
+            "ACPI Path": "\\_SB.AMW4"
+        },
+        "intel_rapl_msr": {
+            "Bus Type": "PLATFORM",
+            "Device": "intel_rapl_msr"
+        },
+        "TPM 2.0 Device": {
+            "Bus Type": "ACPI",
+            "Device": "INTC6000",
+            "ACPI Path": "\\_SB.TPM_"
+        },
+        "PNP0C14_#2": {
+            "Bus Type": "ACPI",
+            "Device": "PNP0C14",
+            "ACPI Path": "\\_SB.AMW2"
+        },
+        "PNP0C0C": {
+            "Bus Type": "ACPI",
+            "Device": "PNP0C0C",
+            "ACPI Path": "\\_SB.PBTN"
+        },
+        "idma64": {
+            "Bus Type": "PLATFORM",
+            "Device": "idma64",
+            "ACPI Path": "\\_SB.PC00.I2C1"
+        },
+        "ACPI000C": {
+            "Bus Type": "ACPI",
+            "Device": "ACPI000C",
+            "ACPI Path": "\\_SB.PAGD"
+        },
+        "rtc-efi": {
+            "Bus Type": "PLATFORM",
+            "Device": "rtc-efi"
+        },
+        "Memory Participant (Q13)": {
+            "Bus Type": "ACPI",
+            "Device": "INTC1043",
+            "ACPI Path": "\\_SB.PC00.LPCB.ECDV.TMEM"
+        },
+        "PNP0C14_#3": {
+            "Bus Type": "ACPI",
+            "Device": "PNP0C14",
+            "ACPI Path": "\\_SB.WFTE"
+        },
+        "INT340E": {
+            "Bus Type": "ACPI",
+            "Device": "INT340E",
+            "ACPI Path": "\\_SB.PTID"
+        },
+        "i2c_designware_#1": {
+            "Bus Type": "PLATFORM",
+            "Device": "i2c_designware",
+            "ACPI Path": "\\_SB.PC00.I2C0"
+        },
+        "INT33D2": {
+            "Bus Type": "ACPI",
+            "Device": "INT33D2",
+            "ACPI Path": "\\_SB.PC00.LPCB.ECDV.BIND"
+        },
+        "coretemp": {
+            "Bus Type": "PLATFORM",
+            "Device": "coretemp"
+        },
+        "ACPI000E": {
+            "Bus Type": "ACPI",
+            "Device": "ACPI000E",
+            "ACPI Path": "\\_SB.AWAC"
+        },
+        "dell-smbios": {
+            "Bus Type": "PLATFORM",
+            "Device": "dell-smbios"
+        },
+        "PNP0C14_#4": {
+            "Bus Type": "ACPI",
+            "Device": "PNP0C14",
+            "ACPI Path": "\\_SB.DIAG"
+        },
+        "PNP0103": {
+            "Bus Type": "ACPI",
+            "Device": "PNP0103",
+            "ACPI Path": "\\_SB.PC00.LPCB.HPET"
+        },
+        "efivars": {
+            "Bus Type": "PLATFORM",
+            "Device": "efivars"
+        },
+        "serial8250": {
+            "Bus Type": "PLATFORM",
+            "Device": "serial8250"
+        },
+        "PNP0C14_#5": {
+            "Bus Type": "ACPI",
+            "Device": "PNP0C14",
+            "ACPI Path": "\\_SB.AMW5"
+        },
+        "i8042": {
+            "Bus Type": "PLATFORM",
+            "Device": "i8042"
+        },
+        "Dell Connected Service Delivery Device": {
+            "Bus Type": "ACPI",
+            "Device": "DELL0033",
+            "ACPI Path": "\\_SB.DCSD"
+        },
+        "PNP0C14_#6": {
+            "Bus Type": "ACPI",
+            "Device": "PNP0C14",
+            "ACPI Path": "\\_SB.AMW0"
+        },
+        "pcspkr": {
+            "Bus Type": "PLATFORM",
+            "Device": "pcspkr"
+        },
+        "INTC1051": {
+            "Bus Type": "ACPI",
+            "Device": "INTC1051",
+            "ACPI Path": "\\_SB.HIDD"
+        },
+        "idma64_#1": {
+            "Bus Type": "PLATFORM",
+            "Device": "idma64",
+            "ACPI Path": "\\_SB.PC00.I2C0"
+        },
+        "dell-laptop": {
+            "Bus Type": "PLATFORM",
+            "Device": "dell-laptop"
+        },
+        "Intel Corporation 500 Series Chipset Family On-Package PCI Express Root Port #5": {
+            "Bus Type": "PCI",
+            "Device ID": "8086-A0BC",
+            "Subsystem ID": "0AB01028",
+            "PCI Path": "PciRoot(0x0)/Pci(0x1c,0x0)",
+            "ACPI Path": "\\_SB.PC00.RP05"
+        },
+        "Intel Corporation 500 Series Chipset Family On-Package PCI Express Root Port #10": {
+            "Bus Type": "PCI",
+            "Device ID": "8086-A0B1",
+            "Subsystem ID": "0AB01028",
+            "PCI Path": "PciRoot(0x0)/Pci(0x1d,0x0)",
+            "ACPI Path": "\\_SB.PC00.RP10"
+        },
+        "Intel Corporation 500 Series Chipset Family On-Package I2C Controller #1": {
+            "Bus Type": "PCI",
+            "Device ID": "8086-A0E9",
+            "Subsystem ID": "0AB01028",
+            "PCI Path": "PciRoot(0x0)/Pci(0x15,0x1)",
+            "ACPI Path": "\\_SB.PC00.I2C1"
+        },
+        "Intel Corporation 500 Series Chipset Family On-Package SPI (flash) Controller": {
+            "Bus Type": "PCI",
+            "Device ID": "8086-A0A4",
+            "Subsystem ID": "0AB01028",
+            "PCI Path": "PciRoot(0x0)/Pci(0x1f,0x5)"
+        },
+        "Intel Corporation 500 Series Chipset Family On-Package I2C Controller #0": {
+            "Bus Type": "PCI",
+            "Device ID": "8086-A0E8",
+            "Subsystem ID": "0AB01028",
+            "PCI Path": "PciRoot(0x0)/Pci(0x15,0x0)",
+            "ACPI Path": "\\_SB.PC00.I2C0"
+        },
+        "Intel Corporation 500 Series Chipset Family On-Package eSPI Controller": {
+            "Bus Type": "PCI",
+            "Device ID": "8086-A082",
+            "Subsystem ID": "0AB01028",
+            "PCI Path": "PciRoot(0x0)/Pci(0x1f,0x0)",
+            "ACPI Path": "\\_SB.PC00.LPCB"
+        },
+        "Intel Corporation TigerLake-LP Dynamic Tuning Processor Participant": {
+            "Bus Type": "PCI",
+            "Device ID": "8086-9A03",
+            "Subsystem ID": "0AB01028",
+            "PCI Path": "PciRoot(0x0)/Pci(0x4,0x0)",
+            "ACPI Path": "\\_SB.PC00.TCPU"
+        },
+        "Intel Corporation Tigerlake Telemetry Aggregator Driver": {
+            "Bus Type": "PCI",
+            "Device ID": "8086-9A0D",
+            "Subsystem ID": "0AB01028",
+            "PCI Path": "PciRoot(0x0)/Pci(0xa,0x0)"
+        },
+        "Intel Corporation 500 Series Chipset Family On-Package CSME HECI #1": {
+            "Bus Type": "PCI",
+            "Device ID": "8086-A0E0",
+            "Subsystem ID": "0AB01028",
+            "PCI Path": "PciRoot(0x0)/Pci(0x16,0x0)",
+            "ACPI Path": "\\_SB.PC00.HECI"
+        },
+        "Intel Corporation 500 Series Chipset Family On-Package High Definition Audio (HD Audio)": {
+            "Bus Type": "PCI",
+            "Device ID": "8086-A0C8",
+            "Subsystem ID": "0AB01028",
+            "PCI Path": "PciRoot(0x0)/Pci(0x1f,0x3)",
+            "ACPI Path": "\\_SB.PC00.HDAS"
+        },
+        "Intel Corporation Tiger Lake-UP3 2 cores Host Bridge/DRAM Registers": {
+            "Bus Type": "PCI",
+            "Device ID": "8086-9A04",
+            "Subsystem ID": "0AB01028",
+            "PCI Path": "PciRoot(0x0)/Pci(0x0,0x0)"
+        },
+        "Intel Corporation 500 Series Chipset Family On-Package Shared SRAM": {
+            "Bus Type": "PCI",
+            "Device ID": "8086-A0EF",
+            "Subsystem ID": "0AB01028",
+            "PCI Path": "PciRoot(0x0)/Pci(0x14,0x2)"
+        },
+        "Intel Corporation 500 Series Chipset Family On-Package System Management Bus (SMBus)": {
+            "Bus Type": "PCI",
+            "Device ID": "8086-A0A3",
+            "Subsystem ID": "0AB01028",
+            "PCI Path": "PciRoot(0x0)/Pci(0x1f,0x4)",
+            "ACPI Path": "\\_SB.PC00.SBUS"
+        }
+    }
+}

@@ -33,3 +33,7 @@ __pycache__/
 *.py[cod]
 *.swp
 .DS_Store
+
+# Private SMBIOS values — never commit real serials/MLB/UUID
+config-private.plist
+*.plist.bak

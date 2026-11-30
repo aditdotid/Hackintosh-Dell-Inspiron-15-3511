@@ -331,8 +331,19 @@
 	<dict>
 		<key>Add</key>
 		<dict>
+			<key>PciRoot(0x0)/Pci(0x1F,0x3)</key>
+			<dict>
+				<key>AAPL,slot-name</key>
+				<string>Internal@0,31,3</string>
+				<key>layout-id</key>
+				<data>
+				CwAAAA==
+				</data>
+			</dict>
 			<key>PciRoot(0x0)/Pci(0x2,0x0)</key>
 			<dict>
+				<key>AAPL,slot-name</key>
+				<string>Internal@0,2,0</string>
 				<key>framebuffer-patch-enable</key>
 				<data>
 				AQAAAA==
@@ -341,17 +352,6 @@
 				<data>
 				AADAAw==
 				</data>
-				<key>AAPL,slot-name</key>
-				<string>Internal@0,2,0</string>
-			</dict>
-			<key>PciRoot(0x0)/Pci(0x1F,0x3)</key>
-			<dict>
-				<key>layout-id</key>
-				<data>
-				CwAAAA==
-				</data>
-				<key>AAPL,slot-name</key>
-				<string>Internal@0,31,3</string>
 			</dict>
 		</dict>
 		<key>Delete</key>
@@ -1191,6 +1191,14 @@
 				<data>
 				Rg==
 				</data>
+				<key>bluetoothExternalDongleFailed</key>
+				<data>
+				AA==
+				</data>
+				<key>bluetoothInternalControllerInfo</key>
+				<data>
+				AAAAAAAAAAAAAAAAAAA=
+				</data>
 				<key>boot-args</key>
 				<string>-v keepsyms=1 -igfxvesa watchdog=0 -vi2c-force-polling alcid=11</string>
 				<key>csr-active-config</key>
@@ -1201,14 +1209,6 @@
 				<string>en-US:0</string>
 				<key>run-efi-updater</key>
 				<string>No</string>
-				<key>bluetoothInternalControllerInfo</key>
-				<data>
-				AAAAAAAAAAAAAAAAAAA=
-				</data>
-				<key>bluetoothExternalDongleFailed</key>
-				<data>
-				AA==
-				</data>
 			</dict>
 		</dict>
 		<key>Delete</key>
@@ -1281,14 +1281,14 @@
 			<key>AdviseFeatures</key>
 			<false/>
 			<key>MLB</key>
-			<string>FVF051700GU0000JA</string>
+			<string></string>
 			<key>MaxBIOSVersion</key>
 			<false/>
 			<key>ProcessorType</key>
 			<integer>0</integer>
 			<key>ROM</key>
 			<data>
-			4rJtVRxB
+			AAAAAAAA
 			</data>
 			<key>SpoofVendor</key>
 			<true/>
@@ -1297,26 +1297,14 @@
 			<key>SystemProductName</key>
 			<string>MacBookAir9,1</string>
 			<key>SystemSerialNumber</key>
-			<string>FVFDV0L2MNHP</string>
+			<string></string>
 			<key>SystemUUID</key>
-			<string>E5840D9F-EF63-4C05-9DD9-323614F41952</string>
+			<string>00000000-0000-0000-0000-000000000000</string>
 		</dict>
 		<key>Memory</key>
 		<dict>
 			<key>DataWidth</key>
 			<integer>64</integer>
-			<key>ErrorCorrection</key>
-			<integer>3</integer>
-			<key>FormFactor</key>
-			<integer>13</integer>
-			<key>MaxCapacity</key>
-			<integer>68719476736</integer>
-			<key>TotalWidth</key>
-			<integer>64</integer>
-			<key>Type</key>
-			<integer>26</integer>
-			<key>TypeDetail</key>
-			<integer>7</integer>
 			<key>Devices</key>
 			<array>
 				<dict>
@@ -1536,6 +1524,18 @@
 					<integer>1</integer>
 				</dict>
 			</array>
+			<key>ErrorCorrection</key>
+			<integer>3</integer>
+			<key>FormFactor</key>
+			<integer>13</integer>
+			<key>MaxCapacity</key>
+			<integer>68719476736</integer>
+			<key>TotalWidth</key>
+			<integer>64</integer>
+			<key>Type</key>
+			<integer>26</integer>
+			<key>TypeDetail</key>
+			<integer>7</integer>
 		</dict>
 		<key>UpdateDataHub</key>
 		<true/>

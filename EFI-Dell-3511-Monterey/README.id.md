@@ -57,9 +57,9 @@
 | Field | Nilai |
 |---|---|
 | SystemProductName | `MacBookAir9,1` |
-| SystemSerialNumber | `FVFDV0L2MNHP` |
-| MLB | `FVF051700GU0000JA` |
-| SystemUUID | `E5840D9F-EF63-4C05-9DD9-323614F41952` |
+| SystemSerialNumber | `` |
+| MLB | `` |
+| SystemUUID | `00000000-0000-0000-0000-000000000000` |
 | ROM | `e2b26d551c41` (MAC WiFi laptop ini) |
 
 > Serial di atas digenerate dengan `macserial` (OpenCore 1.0.7) dan checksum MLB valid.
