@@ -74,6 +74,74 @@ dengan layanan Apple. Jangan pernah mempublikasikan config yang sudah terisi.
 | Sleep/wake | ❌ belum dicoba (sengaja: grafis dulu) |
 | NVMeFix | ❌ sengaja dimatikan — menyebabkan hang `IONVMeController` di mesin ini |
 
+## Roadmap
+
+Pekerjaan yang masih terbuka, sesuai urutan pengerjaan. Tiap butir menyebut apa yang menahan hari ini,
+langkah pertama yang konkret, dan definisi selesainya — tidak ada janji tanggal. Sebuah butir baru
+pindah ke tabel *Yang jalan* setelah lolos uji yang bisa diulang di mesin ini.
+
+| # | Target | Hari ini | Penahan | Bobot |
+|---|---|---|---|---|
+| 1 | Bluetooth nyala | HCI naik, `bluetoothd` tidak pernah selesai On | Firmware combo Realtek / cakupan `BlueToolFixup` di Darwin 25 | M |
+| 2 | Tombol Fn brightness | Mati (slider jalan) | Dell memakai ACPI notify, bukan scan code | L |
+| 3 | AirDrop / Handoff | Tidak mungkin dengan kartu ini | Tidak ada AWDL di AirportRTW/RTW88, Bluetooth mati | ganti hardware |
+| 4 | Sleep / wake | Belum pernah dicoba | Tiger Lake + stack Xe + 4 GB; resep upstream belum diuji di sini | M |
+
+### 1. Bluetooth (`0BDA:C829` Realtek)
+
+- **Hari ini:** device USB terdeteksi di port internal dan HCI naik, tetapi `bluetoothd` berputar dan
+  tidak pernah menyelesaikan power-on controller. Tidak ada pairing, tidak ada BLE.
+- **Akar masalah:** belum terbukti. Kandidat: upload firmware combo 8821C
+  (`RealtekBluetoothFirmware 1.0.2`), `BlueToolFixup 2.7.2` belum mencakup Darwin 25, atau tipe port
+  di `USBMap.kext` (harus *Internal*, 255).
+- **Langkah pertama:** `log show --last 5m --predicate 'process == "bluetoothd" OR subsystem == "com.apple.bluetooth"'`
+  dan `system_profiler SPBluetoothDataType` — cari baris firmware-download atau HCI timeout.
+- **Selesai bila:** menu Bluetooth bisa On, mouse/keyboard BT terpasang dan tetap jalan setelah reboot.
+- **Catatan:** Bluetooth juga syarat penemuan BLE untuk AirDrop, jadi #1 menahan #3.
+
+### 2. Tombol Fn brightness
+
+- **Hari ini:** Fn+F11/F12 tidak berefek; slider menu bar/Control Center jalan (fix PNLF `_UID 19`).
+- **Akar masalah (terverifikasi):** EC Dell mengirim `Notify(LCD, 0x86/0x87)` lewat
+  `_Q66 → NEVT → SMIE → SMEE → EV6 → BRT6` — notifikasi ACPI, bukan scan code keyboard.
+  `BrightnessKeys` hanya bereaksi pada F14/F15, dan alat remap tidak pernah melihat tekanannya.
+- **Rencana:** dua jalur berurutan — (a) cek apakah event EC bisa diamati dari userspace
+  (observer `IOService` kecil) lalu atur brightness lewat `IODisplaySetFloatParameter`;
+  (b) bila tidak bisa diamati, SSDT yang mencegat `_Q66` adalah satu-satunya jalan tersisa dan
+  kemungkinan besar buntu — kalau begitu, ini tetap tercatat sebagai batasan mesin.
+- **Selesai bila:** Fn+F11/F12 mengubah brightness dan slider tetap sinkron.
+- **Cadangan:** kondisi sekarang; slider dan CLI `brightness` cukup untuk pemakaian harian.
+
+### 3. AirDrop / Handoff / Continuity
+
+- **Hari ini:** tidak tersedia, dan tidak ada kext yang bisa menambahkannya di kartu ini.
+- **Akar masalah:** AirDrop butuh **AWDL** (Wi-Fi peer-to-peer) plus **BLE** (Bluetooth). AirportRTW
+  dan AirPort_RTW88 adalah driver data 802.11 biasa — tanpa AWDL, tanpa AirDrop, tanpa AirPlay ke Mac.
+  Ditambah Bluetooth masih mati (#1).
+- **Rencana:** jalan yang bisa diandalkan adalah ganti kartu — slot M.2 2230 dengan Broadcom yang
+  didukung native (mis. BCM94360NG / DW1560) memberi AirDrop, Handoff, Continuity, dan unlock Apple
+  Watch tanpa kext sama sekali. Cek dulu BIOS/Secure Boot tidak memakai whitelist slot.
+- **Sementara:** tethering USB / SMB untuk pindah berkas; `AirPort_RTW88 2.0.1` kalau hanya butuh internet.
+- **Selesai bila:** AirDrop laptop ↔ iPhone jalan dan clipboard Handoff jalan.
+
+### 4. Sleep / wake
+
+- **Hari ini:** sengaja belum dicoba — grafis dulu. Belum ada uji sleep di Sequoia maupun Tahoe.
+- **Akar masalah:** Tiger Lake + WhateverXe + 4 GB. Sleep di TGL butuh jalur display-wake dibenahi
+  atau panel kembali hitam; hibernasi juga butuh image memori yang muat di RAM 4 GB.
+- **Rencana (issue upstream WhateverXe #199):** HibernationFixup 1.5.4, `ReservedMemory 0x8B000`,
+  `hibernatemode 25`, boot-args `-nodisplaysleepDC6 -noDC9 dc6config=0`,
+  `PowerTimeoutKernelPanic=false`, patch GPRW→XPRW aktif, cek RTC (`RTCMemoryFixup` sudah ada di EFI).
+- **Selesai bila:** 10 kali `pmset sleepnow` manual — layar kembali, tanpa panic, USB dan Wi-Fi pulih,
+  `pmset -g log` menunjukkan pasangan Sleep/Wake yang bersih.
+- **Risiko:** di RAM 4 GB, image hibernasi yang terpotong bisa merusak volume APFS — siapkan USB
+  Sequoia yang bootable dan backup baru sebelum mulai.
+
+### Cara membantu
+
+Buka Issue berisi kutipan `log show` dan varian EFI yang Anda boot. Laporan dari hardware kembar
+(Samsung NP550XDA, i3-1115G4 / `0x9A78` sama) juga diterima.
+
 ## Garis besar instalasi (Tahoe, metode recovery)
 
 1. Format USB (≥16 GB) **FAT32**.

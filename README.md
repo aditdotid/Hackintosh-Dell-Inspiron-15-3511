@@ -74,6 +74,74 @@ with Apple services. Never publish a filled config.
 | Sleep/wake | ❌ not attempted (Deliberate: graphics first) |
 | NVMeFix | ❌ deliberately disabled — caused `IONVMeController` hang on this machine |
 
+## Roadmap
+
+Open work, in the order it will be tackled. Each item states what blocks it today, the concrete
+first step, and the definition of done — no dates are promised. Items move to
+*What works* only after a reproducible test on this exact hardware.
+
+| # | Goal | Today | Blocker | Effort |
+|---|---|---|---|---|
+| 1 | Bluetooth on | HCI rises, `bluetoothd` never completes On | Realtek combo firmware / `BlueToolFixup` scope on Darwin 25 | M |
+| 2 | Fn brightness keys | Dead (slider works) | Dell uses an ACPI notify, not scan codes | L |
+| 3 | AirDrop / Handoff | Impossible with this card | No AWDL in AirportRTW/RTW88, Bluetooth off | hardware swap |
+| 4 | Sleep / wake | Never attempted | Tiger Lake + Xe stack + 4 GB; upstream recipe untested here | M |
+
+### 1. Bluetooth (Realtek `0BDA:C829`)
+
+- **Today:** the USB device enumerates on its internal port and HCI comes up, but `bluetoothd`
+  spins and never finishes powering the controller On. Nothing pairs, no BLE.
+- **Root cause:** unproven. Candidates: firmware upload for the 8821C combo
+  (`RealtekBluetoothFirmware 1.0.2`), `BlueToolFixup 2.7.2` not covering Darwin 25, or the port type
+  in `USBMap.kext` (must be *Internal*, 255).
+- **First step:** `log show --last 5m --predicate 'process == "bluetoothd" OR subsystem == "com.apple.bluetooth"'`
+  plus `system_profiler SPBluetoothDataType` — look for firmware-download or HCI timeout lines.
+- **Done when:** the Bluetooth menu turns On, a BT mouse/keyboard pairs and survives a reboot.
+- **Note:** Bluetooth is also required for AirDrop's BLE discovery, so #1 gates #3.
+
+### 2. Fn brightness keys
+
+- **Today:** Fn+F11/F12 do nothing; the menu-bar/Control-Center slider works (PNLF `_UID 19` fix).
+- **Root cause (verified):** Dell's EC emits `Notify(LCD, 0x86/0x87)` through
+  `_Q66 → NEVT → SMIE → SMEE → EV6 → BRT6` — an ACPI notification, not a keyboard scan code.
+  `BrightnessKeys` only reacts to F14/F15 usages, and remapping tools never see the press.
+- **Plan:** two tracks, in order — (a) check whether the EC event is observable from userspace
+  (a small `IOService` observer) and drive brightness via `IODisplaySetFloatParameter`;
+  (b) if it is not observable, an SSDT intercepting `_Q66` is the only remaining path and is most
+  likely a dead end — at which point this stays documented as a machine limit.
+- **Done when:** Fn+F11/F12 change brightness and the slider stays in sync.
+- **Fallback:** current state; the slider and `brightness` CLI cover daily use.
+
+### 3. AirDrop / Handoff / Continuity
+
+- **Today:** unavailable, and no kext can add it on this card.
+- **Root cause:** AirDrop needs **AWDL** (Wi-Fi peer-to-peer) plus **BLE** (Bluetooth). AirportRTW
+  and AirPort_RTW88 are plain 802.11 data drivers — no AWDL, no AirDrop, no AirPlay-to-Mac. On top of
+  that, Bluetooth is still off (#1).
+- **Plan:** the reliable route is a card swap — the M.2 2230 slot with a natively supported Broadcom
+  (e.g. BCM94360NG / DW1560) gives AirDrop, Handoff, Continuity and Apple Watch unlock with no kext
+  at all. Check first that BIOS/Secure Boot does not whitelist the slot.
+- **Interim:** USB tethering / SMB for file transfer; `AirPort_RTW88 2.0.1` if only internet matters.
+- **Done when:** AirDrop works laptop ↔ iPhone and Handoff clipboard works.
+
+### 4. Sleep / wake
+
+- **Today:** deliberately never attempted — graphics first. No sleep test has run on Sequoia or Tahoe.
+- **Root cause:** Tiger Lake + WhateverXe + 4 GB. Sleep on TGL needs the display-wake path fixed or the
+  panel returns black; hibernation additionally needs a memory image that fits in 4 GB.
+- **Plan (upstream WhateverXe issue #199):** HibernationFixup 1.5.4, `ReservedMemory 0x8B000`,
+  `hibernatemode 25`, boot-args `-nodisplaysleepDC6 -noDC9 dc6config=0`,
+  `PowerTimeoutKernelPanic=false`, GPRW→XPRW patch active, RTC check (`RTCMemoryFixup` already in EFI).
+- **Done when:** 10 manual `pmset sleepnow` cycles — display returns, no panic, USB and Wi-Fi recover,
+  `pmset -g log` shows clean Sleep/Wake pairs.
+- **Risk:** on 4 GB a truncated hibernation image can corrupt the APFS volume — keep a bootable
+  Sequoia USB and a fresh backup before starting.
+
+### How to help
+
+Open an Issue with the `log show` excerpt and the exact EFI variant you booted. Reports from the twin
+hardware (Samsung NP550XDA, same i3-1115G4 / `0x9A78`) are welcome too.
+
 ## Install outline (Tahoe, recovery method)
 
 1. Format a USB (≥16 GB) **FAT32**.
