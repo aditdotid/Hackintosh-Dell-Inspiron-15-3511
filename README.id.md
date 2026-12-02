@@ -87,8 +87,9 @@ dan `csr-active-config = 03080000` wajib seperti biasa. `AirportRTW.kext` (linea
 > menyertakan penggantinya**, dan `AirportRTW 2.3.3` tidak membawa legacy stack. Memblok tanpa
 > mengganti = jalan buntu di Sequoia.
 
-Batasan yang tersisa: tanpa AWDL (jadi tanpa AirDrop/Continuity), WPA3 baru parsial, dan setelah
-sleep Deep Idle driver tidak meng-inisialisasi ulang radio (lihat roadmap #4).
+Batasan yang tersisa: AWDL/AirDrop belum ada (AWDL/P2P di upstream masih eksperimental — lihat
+roadmap #3), WPA3 baru parsial, dan setelah sleep Deep Idle driver tidak meng-inisialisasi ulang
+radio (lihat roadmap #4).
 
 ### Bluetooth — combo RTL8821C `0BDA:C829`
 
@@ -123,7 +124,7 @@ historis.
 | Slider brightness | ✅ setelah **perbaikan PNLF `_UID = 0x13 (19)`** — WhateverXe hanya memasang profil backlight bila PNLF `_UID` 19 (`XeBacklightProfile::eligible()`); issue upstream #211 |
 | Tombol Fn brightness | ⚠️ **belum diuji setelah koreksi**: `BrightnessKeys 1.0.4` aktif di EFI ini dan sumbernya menunjukkan ia *memang* menangani notifikasi ACPI video-extension `Notify(LCD, 0x86/0x87)` — klaim lama "hanya scan code" ternyata salah. Dell mengirim notifikasi itu lewat `_Q66 → NEVT → SMIE → SMEE → EV6 → BRT6`. Layak satu kali uji sebelum dinyatakan mustahil. Fn volume/mute jalan (HID consumer key) |
 | Audio (speaker internal) | ✅ AppleALC layout-id 13 (setting pilihan Anda) |
-| Wi-Fi | ✅ Sequoia 15.8.3 — `AirPort_RTW88 2.0.1` (xnoah222) + `IO80211FamilyLegacy 1200.12.2b1` + `IOSkywalkFamily 1.0`, interface AirPort native, WPA2 lancar, WPA3 parsial. **Tanpa AWDL** → tanpa AirDrop/Continuity. `AirportRTW 2.3.3` dikirim mati sebagai cadangan |
+| Wi-Fi | ✅ Sequoia 15.8.3 — `AirPort_RTW88 2.0.1` (xnoah222) + `IO80211FamilyLegacy 1200.12.2b1` + `IOSkywalkFamily 1.0`, interface AirPort native, WPA2 lancar, WPA3 parsial. **AWDL/AirDrop: belum** — kode AWDL/P2P di driver masih eksperimental di upstream (sebagian kartu Realtek dilaporkan sudah bisa, **hanya di Tahoe**; kartu ini belum, lihat roadmap #3). `AirportRTW 2.3.3` dikirim mati sebagai cadangan |
 | Bluetooth | ✅ Sequoia 15.8.3 — combo Realtek `0BDA:C829`. Butuh **dua** hal: `BlueToolFixup` dimuat **sebelum** `RealtekBluetoothFirmware`, dan key NVRAM di atas. Controller bisa On, scan dan pairing jalan |
 | Tethering USB (HoRNDIS) | ✅ terbukti di recovery (era Monterey); **HoRNDIS di Tahoe belum diuji** — `kpi.unsupported=15.0` bisa ditolak di Darwin 25 |
 | Sleep / Deep Idle | ⚠️ eksperimental — `SSDT-DEEPIDLE` + `S0ixStandby 0.6.7` membuat macOS masuk *Deep Idle* (tipe 7) dan bangun ~0,5 detik, tetapi paket SoC kemungkinan belum benar-benar S0ix (fan tetap muter, SLP_S0 belum diukur) dan **Wi-Fi tidak kembali setelah wake** (interface On, nol jaringan — perlu reboot). Tidak disertakan di EFI rilis |
@@ -139,7 +140,7 @@ pindah ke tabel *Yang jalan* setelah lolos uji yang bisa diulang di mesin ini.
 |---|---|---|---|---|
 | 1 | Bluetooth nyala | ✅ **selesai** (Sequoia 15.8.3, 2026-12-02) | dulu: urutan kext + key NVRAM yang hilang | — |
 | 2 | Tombol Fn brightness | Slider jalan; tombol belum diuji dengan pemahaman `BrightnessKeys` yang sudah dikoreksi | butuh satu uji nyata (lihat bawah) | S |
-| 3 | AirDrop / Handoff | Tidak mungkin dengan kartu ini | Tidak ada AWDL di AirPort_RTW88; perlu ganti kartu Broadcom | ganti hardware |
+| 3 | AirDrop / Handoff | Belum — AWDL/P2P di driver masih eksperimental di upstream | AWDL belum ada di build rilis; sebagian kartu Realtek sudah bisa, hanya di Tahoe | M |
 | 4 | Sleep / wake | Deep Idle masuk/bangun, tapi Wi-Fi mati setelah wake | Paket TGL belum mencapai S0ix; driver RTW88 tidak re-init | L |
 
 ### 1. Bluetooth (`0BDA:C829` Realtek) — selesai ✅
@@ -176,14 +177,20 @@ pindah ke tabel *Yang jalan* setelah lolos uji yang bisa diulang di mesin ini.
 
 ### 3. AirDrop / Handoff / Continuity
 
-- **Hari ini:** tidak tersedia, dan tidak ada kext yang bisa menambahkannya di kartu ini.
-- **Akar masalah:** AirDrop butuh **AWDL** (Wi-Fi peer-to-peer) plus **BLE** (Bluetooth). AirportRTW
-  dan AirPort_RTW88 adalah driver data 802.11 biasa — tanpa AWDL, tanpa AirDrop, tanpa AirPlay ke Mac.
-  Ditambah Bluetooth masih mati (#1).
-- **Rencana:** jalan yang bisa diandalkan adalah ganti kartu — slot M.2 2230 dengan Broadcom yang
-  didukung native (mis. BCM94360NG / DW1560) memberi AirDrop, Handoff, Continuity, dan unlock Apple
-  Watch tanpa kext sama sekali. Cek dulu BIOS/Secure Boot tidak memakai whitelist slot.
-- **Sementara:** tethering USB / SMB untuk pindah berkas; `AirPort_RTW88 2.0.1` kalau hanya butuh internet.
+- **Hari ini:** belum jalan — tetapi ini **bukan jalan buntu di kartu ini**. AWDL belum ada di build
+  driver yang dirilis; kode AWDL/P2P di `AirPort_RTW88` masih **eksperimental dan sedang dikembangkan**
+  oleh penulis driver. Sebagian kartu Realtek dilaporkan sudah bisa **AWDL/AirDrop hanya di Tahoe**,
+  dan rencananya fitur ini ditambahkan di mesin ini begitu ada build yang mendukung (driver-nya sudah
+  mendukung Tahoe 26.x).
+- **Akar masalah sekarang:** AirDrop butuh **AWDL** (Wi-Fi peer-to-peer) plus **BLE** (Bluetooth).
+  Bluetooth di mesin ini sudah selesai (#1); yang kurang tingginya AWDL di driver Realtek — koneksi
+  802.11 data biasa tidak cukup.
+- **Rencana:** pantau rilis upstream `AirPort_RTW88` (dan Realtek-AirPort-Family), uji build baru di
+  Tahoe saat tersedia, dan laporkan hasilnya. Jaga Bluetooth tetap jalan supaya sisi BLE siap.
+- **Alternatif hari ini:** ganti kartu — slot M.2 2230 dengan Broadcom yang didukung native
+  (mis. BCM94360NG / DW1560) memberi AirDrop, Handoff, Continuity, dan unlock Apple Watch tanpa kext
+  sama sekali; cek dulu BIOS/Secure Boot tidak memakai whitelist slot.
+- **Sementara:** tethering USB / SMB untuk pindah berkas; `AirPort_RTW88 2.0.1` untuk internet.
 - **Selesai bila:** AirDrop laptop ↔ iPhone jalan dan clipboard Handoff jalan.
 
 ### 4. Sleep / wake

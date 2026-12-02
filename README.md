@@ -89,8 +89,9 @@ Three kexts, in this order in `Kernel → Add`, plus one blocklist entry:
 > shipping a replacement, and `AirportRTW 2.3.3` had no legacy stack. Blocking without replacing is
 > a dead end on Sequoia.
 
-Limits that remain: no AWDL (therefore no AirDrop/Continuity), WPA3 only partial, and after a
-Deep-Idle sleep the driver does not re-initialise the radio (see roadmap #4).
+Limits that remain: AWDL/AirDrop is not there yet (upstream AWDL/P2P is still experimental — see
+roadmap #3), WPA3 only partial, and after a Deep-Idle sleep the driver does not re-initialise the
+radio (see roadmap #4).
 
 ### Bluetooth — RTL8821C combo `0BDA:C829`
 
@@ -125,7 +126,7 @@ historical.
 | Brightness slider | ✅ after the **PNLF `_UID = 0x13 (19)` fix** — WhateverXe only installs a backlight profile when PNLF `_UID` is 19 (`XeBacklightProfile::eligible()`); upstream issue #211 |
 | Fn brightness keys | ⚠️ **untested after a correction**: `BrightnessKeys 1.0.4` is enabled in these EFIs and its source shows it *does* handle the ACPI video-extension notifications `Notify(LCD, 0x86/0x87)` — the earlier "scan codes only" claim was wrong. Dell sends those notifications through `_Q66 → NEVT → SMIE → SMEE → EV6 → BRT6`. Worth one test before declaring it impossible. Fn volume/mute work (HID consumer keys) |
 | Audio (internal speakers) | ✅ AppleALC layout-id 13 (user-confirmed setting) |
-| Wi-Fi | ✅ Sequoia 15.8.3 — `AirPort_RTW88 2.0.1` (xnoah222) + `IO80211FamilyLegacy 1200.12.2b1` + `IOSkywalkFamily 1.0`, native AirPort interface, WPA2 fine, WPA3 partial. **No AWDL** → no AirDrop/Continuity. `AirportRTW 2.3.3` ships disabled as a fallback |
+| Wi-Fi | ✅ Sequoia 15.8.3 — `AirPort_RTW88 2.0.1` (xnoah222) + `IO80211FamilyLegacy 1200.12.2b1` + `IOSkywalkFamily 1.0`, native AirPort interface, WPA2 fine, WPA3 partial. **AWDL/AirDrop: not yet** — the driver's AWDL/P2P code is still experimental upstream (some Realtek cards are reported working on **Tahoe only**; not this one yet, see roadmap #3). `AirportRTW 2.3.3` ships disabled as a fallback |
 | Bluetooth | ✅ Sequoia 15.8.3 — Realtek `0BDA:C829` combo. Needs **two** things: `BlueToolFixup` loaded **before** `RealtekBluetoothFirmware`, and the NVRAM keys below. Controller turns On, scans and pairs |
 | USB tethering (HoRNDIS) | ✅ proven in recovery (Monterey era); **HoRNDIS on Tahoe untested** — `kpi.unsupported=15.0` may be rejected on Darwin 25 |
 | Sleep / Deep Idle | ⚠️ experimental — `SSDT-DEEPIDLE` + `S0ixStandby 0.6.7` make macOS enter *Deep Idle* sleep (type 7) and wake in ~0.5 s, but the package likely never reaches S0ix (fan keeps spinning, SLP_S0 not yet measured) and **Wi-Fi does not come back after wake** (interface On, zero networks — needs a reboot). Not shipped in these EFIs |
@@ -141,7 +142,7 @@ first step, and the definition of done — no dates are promised. Items move to
 |---|---|---|---|---|
 | 1 | Bluetooth on | ✅ **done** (Sequoia 15.8.3, 2026-12-02) | was: kext order + missing NVRAM keys | — |
 | 2 | Fn brightness keys | Slider works; keys untested with the corrected `BrightnessKeys` understanding | needs one real test (see below) | S |
-| 3 | AirDrop / Handoff | Impossible with this card | No AWDL in AirPort_RTW88; needs a Broadcom card swap | hardware swap |
+| 3 | AirDrop / Handoff | Not yet — AWDL/P2P in the driver is still experimental upstream | AWDL not implemented in released builds; some Realtek cards already do it on Tahoe only | M |
 | 4 | Sleep / wake | Deep Idle enters/wakes, but Wi-Fi dies after wake | TGL package never reaches S0ix; RTW88 driver does not re-init | L |
 
 ### 1. Bluetooth (Realtek `0BDA:C829`) — solved ✅
@@ -179,14 +180,21 @@ first step, and the definition of done — no dates are promised. Items move to
 
 ### 3. AirDrop / Handoff / Continuity
 
-- **Today:** unavailable, and no kext can add it on this card.
-- **Root cause:** AirDrop needs **AWDL** (Wi-Fi peer-to-peer) plus **BLE** (Bluetooth). AirportRTW
-  and AirPort_RTW88 are plain 802.11 data drivers — no AWDL, no AirDrop, no AirPlay-to-Mac. On top of
-  that, Bluetooth is still off (#1).
-- **Plan:** the reliable route is a card swap — the M.2 2230 slot with a natively supported Broadcom
-  (e.g. BCM94360NG / DW1560) gives AirDrop, Handoff, Continuity and Apple Watch unlock with no kext
-  at all. Check first that BIOS/Secure Boot does not whitelist the slot.
-- **Interim:** USB tethering / SMB for file transfer; `AirPort_RTW88 2.0.1` if only internet matters.
+- **Today:** not working yet — but this is **not a dead end on this card**. AWDL is not implemented
+  in the released driver builds; the AWDL/P2P code in `AirPort_RTW88` is still experimental and
+  under active development by the driver author. Some Realtek cards are already reported to do
+  **AWDL/AirDrop on Tahoe only**, and the plan for this machine is to add AWDL/AirDrop here once a
+  build supports it (the driver already supports Tahoe 26.x).
+- **Root cause of the current gap:** AirDrop needs **AWDL** (Wi-Fi peer-to-peer) plus **BLE**
+  (Bluetooth). Bluetooth on this machine is solved (#1); the missing half is AWDL in the Realtek
+  driver — plain 802.11 data connections are not enough.
+- **Plan:** track upstream `AirPort_RTW88` releases (and the Realtek-AirPort-Family releases), test
+  new builds on Tahoe when available, and report results. Keep Bluetooth working so the BLE half is
+  ready.
+- **Alternative today:** a card swap — M.2 2230 with a natively supported Broadcom (e.g. BCM94360NG /
+  DW1560) gives AirDrop, Handoff, Continuity and Apple Watch unlock with no kext at all; check first
+  that BIOS/Secure Boot does not whitelist the slot.
+- **Interim:** USB tethering / SMB for file transfer; `AirPort_RTW88 2.0.1` for internet.
 - **Done when:** AirDrop works laptop ↔ iPhone and Handoff clipboard works.
 
 ### 4. Sleep / wake
