@@ -52,7 +52,6 @@ Laporan hardware lengkap: [`docs/hardware-report.json`](docs/hardware-report.jso
 | `EFI-Tahoe.zip` (release asset) | EFI Tahoe only (no recovery) — SMBIOS blank |
 | `EFI-Sequoia.zip` (release asset) | EFI Sequoia only (no recovery) — SMBIOS blank |
 | `EFI-Sequoia-MBP164.zip` (release asset) | EFI Sequoia with MBP16,4 identity (no recovery) — SMBIOS blank |
-| `pendrive-recovery-Sequoia.zip` (release asset) | Paket flashdisk siap ekstrak: `EFI/` + `com.apple.recovery.boot/` (recovery Sequoia) — SMBIOS blank; muat di flashdisk 16 GB |
 | [`docs/hardware-report.json`](docs/hardware-report.json) | Dump hardware terverifikasi mesin ini |
 
 ## Kebijakan SMBIOS
@@ -215,14 +214,6 @@ Buka Issue berisi kutipan `log show` dan varian EFI yang Anda boot. Laporan dari
 (Samsung NP550XDA, i3-1115G4 / `0x9A78` sama) juga diterima.
 
 ## Garis besar instalasi (metode recovery, flashdisk 16 GB)
-
-Dua cara menyiapkan USB — pilih salah satu:
-
-**A. Pakai aset siap pakai** — ekstrak `pendrive-recovery-Sequoia.zip` (rilis) ke **root** flashdisk
-FAT32. Isinya sudah `EFI/` (Sequoia, MacBookPro16,4, Wi-Fi + BT diterapkan) dan
-`com.apple.recovery.boot/` (recovery Sequoia). Isi SMBIOS Anda dulu di `EFI/OC/config.plist`.
-
-**B. Susun sendiri**
 
 1. Format USB (≥16 GB) **FAT32** (GPT).
 2. Salin folder EFI hasil ekstrak (`EFI-Sequoia-MBP164/EFI` untuk Sequoia, `EFI-Tahoe/EFI` untuk

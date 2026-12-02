@@ -53,7 +53,6 @@ Full hardware report: [`docs/hardware-report.json`](docs/hardware-report.json)
 | `EFI-Tahoe.zip` (release asset) | EFI Tahoe only (no recovery) — SMBIOS blank |
 | `EFI-Sequoia.zip` (release asset) | EFI Sequoia only (no recovery) — SMBIOS blank |
 | `EFI-Sequoia-MBP164.zip` (release asset) | EFI Sequoia with MBP16,4 identity (no recovery) — SMBIOS blank |
-| `pendrive-recovery-Sequoia.zip` (release asset) | Ready-to-extract USB payload: `EFI/` + `com.apple.recovery.boot/` (Sequoia recovery) — SMBIOS blank; fits a 16 GB stick |
 | [`docs/hardware-report.json`](docs/hardware-report.json) | Verified hardware dump of this exact machine |
 
 ## SMBIOS policy
@@ -220,14 +219,6 @@ Open an Issue with the `log show` excerpt and the exact EFI variant you booted. 
 hardware (Samsung NP550XDA, same i3-1115G4 / `0x9A78`) are welcome too.
 
 ## Install outline (recovery method, 16 GB stick)
-
-Two ways to get the USB together — pick one:
-
-**A. Use the ready asset** — extract `pendrive-recovery-Sequoia.zip` (release) to the **root** of a
-FAT32 stick. It already contains `EFI/` (Sequoia, MacBookPro16,4, Wi-Fi + BT applied) and
-`com.apple.recovery.boot/` (Sequoia recovery). Fill in your SMBIOS in `EFI/OC/config.plist` first.
-
-**B. Build it yourself**
 
 1. Format a USB (≥16 GB) **FAT32** (GPT).
 2. Copy the unzipped EFI folder (`EFI-Sequoia-MBP164/EFI` for Sequoia, `EFI-Tahoe/EFI` for Tahoe)
