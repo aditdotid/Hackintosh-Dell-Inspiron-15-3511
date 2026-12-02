@@ -4,8 +4,11 @@ EFI OpenCore + kit recovery untuk **Dell Inspiron 15 3511** (Tiger Lake-UP3 i3-1
 Intel UHD Graphics `8086:9A78` 48 EU, tanpa GPU diskrit), disusun sambil menjalani seluruh
 prosesnya di mesin aslinya — Monterey → persiapan Sequoia → Tahoe.
 
-> **Status**: EFI sudah diuji boot di Monterey dengan stack grafis yang sama (WhateverXe +
-> AMFIAnchor + perbaikan PNLF); **Tahoe 26.7.3 belum terpasang** — repositori ini titik awalnya.
+> **Status (2026-12-02)**: **macOS Sequoia 15.8.3 sudah terpasang dan jalan di mesin ini** —
+> WhateverXe 0.8.6 + Graphics 0.4.5 (Metal 2, VRAM 1536 MB), **Wi-Fi jalan**
+> (`AirPort_RTW88 2.0.1` + `IO80211FamilyLegacy 1200.12.2b1` + `IOSkywalkFamily 1.0`) dan
+> **Bluetooth jalan** (combo Realtek — resep dua langkahnya ada di bawah). Tahoe 26.7.3 **belum**
+> terpasang. Sleep/Deep Idle masih eksperimental dan saat ini membuat Wi-Fi mati setelah wake.
 > Laporkan hasil Anda di Issues.
 
 ## Riwayat proyek
@@ -16,9 +19,10 @@ Repositori ini dimulai sebagai EFI **Monterey 12.7.6** untuk laptop ini (lihat
 yang terverifikasi). Monterey tetap terbukti jalan di mesin ini dengan stack WhateverXe
 dan perbaikan PNLF `_UID 19`.
 
-Fokus sekarang adalah **Tahoe 26.7.x** (dengan Sequoia 15.8.x sebagai fallback
-terdokumentasi), memakai basis terbukti yang sama yang diperbarui untuk Darwin 25
-(WhateverXe 0.8.6 + Graphics 0.4.5, SMBIOS MacBookPro16,4).
+Fokus sekarang adalah **Tahoe 26.7.x**, dengan **Sequoia 15.8.3 terpasang di mesin asli pada
+2026-12-02** sebagai bukti stack Darwin 24: WhateverXe 0.8.6 + Graphics 0.4.5 (pasangan yang diuji),
+SMBIOS MacBookPro16,4, plus perbaikan Wi-Fi dan Bluetooth yang dijelaskan di bawah. Karena itu EFI
+Sequoia di repositori ini memakai pasangan WEX 0.8.6 / Graphics 0.4.5, bukan lagi 0.8.3 / 0.4.4.
 
 ## Hardware (terverifikasi dari mesin)
 
@@ -42,12 +46,13 @@ Laporan hardware lengkap: [`docs/hardware-report.json`](docs/hardware-report.jso
 
 | Path | Isi |
 |---|---|
-| [`EFI-Tahoe/`](EFI-Tahoe/) | EFI untuk **macOS Tahoe 26.7.x** — WhateverXe **0.8.6** + AMFIAnchor 0.1.2 + AMFIPass 1.4.1, SMBIOS **MacBookPro16,4** |
-| [`EFI-Sequoia/`](EFI-Sequoia/) | EFI untuk **macOS Sequoia 15.8.x** — WhateverXe **0.8.3**, SMBIOS **MacBookAir9,1** (terbukti di mesin ini) |
-| [`EFI-Sequoia-MBP164/`](EFI-Sequoia-MBP164/) | Sama dengan EFI-Sequoia tetapi SMBIOS **MacBookPro16,4** — pakai bila ingin satu identitas Apple untuk Tahoe & Sequoia |
+| [`EFI-Tahoe/`](EFI-Tahoe/) | EFI untuk **macOS Tahoe 26.7.x** — WhateverXe **0.8.6**, SMBIOS **MacBookPro16,4**; perbaikan Wi-Fi/BT diterapkan dengan analogi (belum diuji di Tahoe) |
+| [`EFI-Sequoia/`](EFI-Sequoia/) | EFI untuk **macOS Sequoia 15.8.x** — WhateverXe **0.8.6**, SMBIOS **MacBookAir9,1** (identitas lama, stack sama) |
+| [`EFI-Sequoia-MBP164/`](EFI-Sequoia-MBP164/) | **EFI Sequoia yang disarankan** — sama seperti di atas dengan SMBIOS **MacBookPro16,4**; folder inilah yang mem-boot Sequoia 15.8.3 di mesin asli |
 | `EFI-Tahoe.zip` (release asset) | EFI Tahoe only (no recovery) — SMBIOS blank |
 | `EFI-Sequoia.zip` (release asset) | EFI Sequoia only (no recovery) — SMBIOS blank |
 | `EFI-Sequoia-MBP164.zip` (release asset) | EFI Sequoia with MBP16,4 identity (no recovery) — SMBIOS blank |
+| `pendrive-recovery-Sequoia.zip` (release asset) | Paket flashdisk siap ekstrak: `EFI/` + `com.apple.recovery.boot/` (recovery Sequoia) — SMBIOS blank; muat di flashdisk 16 GB |
 | [`docs/hardware-report.json`](docs/hardware-report.json) | Dump hardware terverifikasi mesin ini |
 
 ## Kebijakan SMBIOS
@@ -60,18 +65,69 @@ Semua folder EFI di repositori ini dikirim dengan **serial/MLB kosong dan UUID/R
 lalu mengisi `PlatformInfo → Generic → SystemSerialNumber, MLB, SystemUUID, ROM` sebelum boot
 dengan layanan Apple. Jangan pernah mempublikasikan config yang sudah terisi.
 
-## Yang jalan / batasan (Monterey, stack sama)
+## Wi-Fi dan Bluetooth: apa yang benar-benar membuatnya hidup (Sequoia 15.8.3)
+
+Kedua kartu ini Realtek dan keduanya butuh lebih dari sekadar "tambahkan kext". Ini konfigurasi
+persis yang hidup di mesin asli pada 2026-12-02, dan inilah isi folder EFI di repositori ini.
+
+### Wi-Fi — RTL8821CE `10EC:C821`
+
+Tiga kext, urutan ini di `Kernel → Add`, plus satu entri blocklist:
+
+1. `IOSkywalkFamily.kext` (1.0)
+2. `IO80211FamilyLegacy.kext` (1200.12.2b1)
+3. `AirPort_RTW88.kext` (2.0.1, xnoah222 — personality `0xC82110EC`/`0xB82110EC` cocok dengan kartu ini)
+4. `Kernel → Block`: `com.apple.iokit.IOSkywalkFamily`, `Exclude`, MinKernel `23.0.0`,
+   MaxKernel `25.99.99` — Skywalk bawaan macOS harus diblok agar versi yang disertakan yang dimuat.
+
+`AMFIPass.kext` hanya butuh Lilu dan boleh di mana saja setelahnya; `SecureBootModel = Disabled`
+dan `csr-active-config = 03080000` wajib seperti biasa. `AirportRTW.kext` (lineage senmiko) dikirim
+**mati** sebagai cadangan — jangan pernah mengaktifkan dua driver Wi-Fi sekaligus.
+
+> Kenapa EFI sebelumnya tidak punya Wi-Fi sama sekali: `IOSkywalkFamily` bawaan **diblok tanpa
+> menyertakan penggantinya**, dan `AirportRTW 2.3.3` tidak membawa legacy stack. Memblok tanpa
+> mengganti = jalan buntu di Sequoia.
+
+Batasan yang tersisa: tanpa AWDL (jadi tanpa AirDrop/Continuity), WPA3 baru parsial, dan setelah
+sleep Deep Idle driver tidak meng-inisialisasi ulang radio (lihat roadmap #4).
+
+### Bluetooth — combo RTL8821C `0BDA:C829`
+
+Dua hal, keduanya wajib. Dengan hanya satu, controller naik di USB/HCI tapi panel Bluetooth tidak
+pernah selesai On:
+
+1. **Urutan kext** — `BlueToolFixup.kext` harus dimuat **sebelum** `RealtekBluetoothFirmware.kext`
+   di `Kernel → Add`.
+2. **Key NVRAM** di `NVRAM → 7C436110-AB2A-4BBB-A880-FE41995C9F82 → Add`:
+   - `bluetoothExternalDongleFailed` = `00` (data, 1 byte)
+   - `bluetoothInternalControllerInfo` = `0000000000000000000000000000` (data, 14 byte)
+
+   Hanya menghapus kedua key itu (`NVRAM → Delete`) **tidak cukup** — controller tidak pernah
+   ditandai OK dan `bluetoothd` berhenti di tengah.
+
+Yang **bukan** penyebab (sudah diperiksa): firmware dan config 8821C sudah tertanam di
+`RealtekBluetoothFirmware 1.0.2` (`rtl8821c_fw.bin`, `rtl8821c_config.bin`), port USB sudah
+dipetakan sebagai *Internal* (255, port `0x0A` / HS10), dan device `0bda:c829` punya personality.
+Cek dengan `system_profiler SPBluetoothDataType`; kalau sudah On, pairing jalan.
+
+Catatan untuk nanti: `BlueToolFixup 2.7.2` sudah tua dan ada laporan upstream terbuka soal
+chipset tertentu di Ventura ke atas — kalau Bluetooth rusak lagi setelah update macOS, cek itu dulu.
+
+## Yang jalan / batasan
+
+Diuji di **Sequoia 15.8.3** pada mesin ini (2026-12-02) kecuali disebut lain; baris Monterey bersifat
+historis.
 
 | Fitur | Status |
 |---|---|
-| Akselerasi grafis (Metal) via WhateverXe | ✅ (Monterey; Tahoe belum) |
+| Akselerasi grafis (Metal) via WhateverXe | ✅ Sequoia 15.8.3 — WhateverXe **0.8.6** + Graphics **0.4.5**, `Metal 2`, VRAM 1536 MB, 1920×1080@60. Tahoe belum |
 | Slider brightness | ✅ setelah **perbaikan PNLF `_UID = 0x13 (19)`** — WhateverXe hanya memasang profil backlight bila PNLF `_UID` 19 (`XeBacklightProfile::eligible()`); issue upstream #211 |
-| Tombol Fn brightness | ❌ batasan mesin: Dell mengirimnya lewat ACPI `Notify(LCD, 0x86/0x87)` (EC → `NEVT → SMIE → SMEE → EV6 → BRT6`), macOS hanya mendengar scan code F14/F15; Fn volume/mute jalan (HID consumer key) |
+| Tombol Fn brightness | ⚠️ **belum diuji setelah koreksi**: `BrightnessKeys 1.0.4` aktif di EFI ini dan sumbernya menunjukkan ia *memang* menangani notifikasi ACPI video-extension `Notify(LCD, 0x86/0x87)` — klaim lama "hanya scan code" ternyata salah. Dell mengirim notifikasi itu lewat `_Q66 → NEVT → SMIE → SMEE → EV6 → BRT6`. Layak satu kali uji sebelum dinyatakan mustahil. Fn volume/mute jalan (HID consumer key) |
 | Audio (speaker internal) | ✅ AppleALC layout-id 13 (setting pilihan Anda) |
-| Wi-Fi | AirportRTW — terbukti di Monterey; **Darwin 25 belum diuji**. Opsi ke depan yang disarankan: `AirPort_RTW88 2.0.1` (xnoah222, Ventura→Tahoe, menyertakan "Legacy Stack" `IO80211FamilyLegacy` + `IOSkywalkFamily` + AMFIPass) |
-| Bluetooth | ❌ HCI naik tapi `bluetoothd` tidak pernah selesai On (Monterey); perlu investigasi |
+| Wi-Fi | ✅ Sequoia 15.8.3 — `AirPort_RTW88 2.0.1` (xnoah222) + `IO80211FamilyLegacy 1200.12.2b1` + `IOSkywalkFamily 1.0`, interface AirPort native, WPA2 lancar, WPA3 parsial. **Tanpa AWDL** → tanpa AirDrop/Continuity. `AirportRTW 2.3.3` dikirim mati sebagai cadangan |
+| Bluetooth | ✅ Sequoia 15.8.3 — combo Realtek `0BDA:C829`. Butuh **dua** hal: `BlueToolFixup` dimuat **sebelum** `RealtekBluetoothFirmware`, dan key NVRAM di atas. Controller bisa On, scan dan pairing jalan |
 | Tethering USB (HoRNDIS) | ✅ terbukti di recovery (era Monterey); **HoRNDIS di Tahoe belum diuji** — `kpi.unsupported=15.0` bisa ditolak di Darwin 25 |
-| Sleep/wake | ❌ belum dicoba (sengaja: grafis dulu) |
+| Sleep / Deep Idle | ⚠️ eksperimental — `SSDT-DEEPIDLE` + `S0ixStandby 0.6.7` membuat macOS masuk *Deep Idle* (tipe 7) dan bangun ~0,5 detik, tetapi paket SoC kemungkinan belum benar-benar S0ix (fan tetap muter, SLP_S0 belum diukur) dan **Wi-Fi tidak kembali setelah wake** (interface On, nol jaringan — perlu reboot). Tidak disertakan di EFI rilis |
 | NVMeFix | ❌ sengaja dimatikan — menyebabkan hang `IONVMeController` di mesin ini |
 
 ## Roadmap
@@ -82,33 +138,40 @@ pindah ke tabel *Yang jalan* setelah lolos uji yang bisa diulang di mesin ini.
 
 | # | Target | Hari ini | Penahan | Bobot |
 |---|---|---|---|---|
-| 1 | Bluetooth nyala | HCI naik, `bluetoothd` tidak pernah selesai On | Firmware combo Realtek / cakupan `BlueToolFixup` di Darwin 25 | M |
-| 2 | Tombol Fn brightness | Mati (slider jalan) | Dell memakai ACPI notify, bukan scan code | L |
-| 3 | AirDrop / Handoff | Tidak mungkin dengan kartu ini | Tidak ada AWDL di AirportRTW/RTW88, Bluetooth mati | ganti hardware |
-| 4 | Sleep / wake | Belum pernah dicoba | Tiger Lake + stack Xe + 4 GB; resep upstream belum diuji di sini | M |
+| 1 | Bluetooth nyala | ✅ **selesai** (Sequoia 15.8.3, 2026-12-02) | dulu: urutan kext + key NVRAM yang hilang | — |
+| 2 | Tombol Fn brightness | Slider jalan; tombol belum diuji dengan pemahaman `BrightnessKeys` yang sudah dikoreksi | butuh satu uji nyata (lihat bawah) | S |
+| 3 | AirDrop / Handoff | Tidak mungkin dengan kartu ini | Tidak ada AWDL di AirPort_RTW88; perlu ganti kartu Broadcom | ganti hardware |
+| 4 | Sleep / wake | Deep Idle masuk/bangun, tapi Wi-Fi mati setelah wake | Paket TGL belum mencapai S0ix; driver RTW88 tidak re-init | L |
 
-### 1. Bluetooth (`0BDA:C829` Realtek)
+### 1. Bluetooth (`0BDA:C829` Realtek) — selesai ✅
 
-- **Hari ini:** device USB terdeteksi di port internal dan HCI naik, tetapi `bluetoothd` berputar dan
+- **Dulu:** device USB terdeteksi di port internal dan HCI naik, tetapi `bluetoothd` berputar dan
   tidak pernah menyelesaikan power-on controller. Tidak ada pairing, tidak ada BLE.
-- **Akar masalah:** belum terbukti. Kandidat: upload firmware combo 8821C
-  (`RealtekBluetoothFirmware 1.0.2`), `BlueToolFixup 2.7.2` belum mencakup Darwin 25, atau tipe port
-  di `USBMap.kext` (harus *Internal*, 255).
-- **Langkah pertama:** `log show --last 5m --predicate 'process == "bluetoothd" OR subsystem == "com.apple.bluetooth"'`
-  dan `system_profiler SPBluetoothDataType` — cari baris firmware-download atau HCI timeout.
-- **Selesai bila:** menu Bluetooth bisa On, mouse/keyboard BT terpasang dan tetap jalan setelah reboot.
-- **Catatan:** Bluetooth juga syarat penemuan BLE untuk AirDrop, jadi #1 menahan #3.
+- **Akar masalah (ketemu 2026-12-02):** dua detail konfigurasi, bukan kext yang kurang —
+  `BlueToolFixup` dimuat *setelah* `RealtekBluetoothFirmware`, dan dua key NVRAM hanya dihapus,
+  tidak pernah ditulis. Resep lengkap: lihat
+  [Wi-Fi dan Bluetooth](#wi-fi-dan-bluetooth-apa-yang-benar-benar-membuatnya-hidup-sequoia-1583).
+- **Terbukti:** controller On di `system_profiler SPBluetoothDataType`, device ditemukan.
+- **Masih terbuka:** AirDrop butuh BLE *dan* AWDL; driver Wi-Fi ini tidak punya AWDL, jadi #3 tetap
+  butuh ganti kartu.
 
 ### 2. Tombol Fn brightness
 
-- **Hari ini:** Fn+F11/F12 tidak berefek; slider menu bar/Control Center jalan (fix PNLF `_UID 19`).
-- **Akar masalah (terverifikasi):** EC Dell mengirim `Notify(LCD, 0x86/0x87)` lewat
-  `_Q66 → NEVT → SMIE → SMEE → EV6 → BRT6` — notifikasi ACPI, bukan scan code keyboard.
-  `BrightnessKeys` hanya bereaksi pada F14/F15, dan alat remap tidak pernah melihat tekanannya.
-- **Rencana:** dua jalur berurutan — (a) cek apakah event EC bisa diamati dari userspace
-  (observer `IOService` kecil) lalu atur brightness lewat `IODisplaySetFloatParameter`;
-  (b) bila tidak bisa diamati, SSDT yang mencegat `_Q66` adalah satu-satunya jalan tersisa dan
-  kemungkinan besar buntu — kalau begitu, ini tetap tercatat sebagai batasan mesin.
+- **Hari ini:** slider menu bar/Control Center jalan (fix PNLF `_UID 19`). Tombol Fn **belum diuji**,
+  bukan terbukti mustahil.
+- **Koreksi (2026-12-02):** catatan lama di sini salah. `BrightnessKeys` **bukan** hanya bereaksi
+  pada F14/F15 — sumbernya mendaftarkan handler notifikasi device ACPI pada device panel (dicari
+  lewat `_ADR 0x0400`) dan mengubah `Notify(LCD, 0x86/0x87)` menjadi event tombol kecerahan. DSDT
+  mesin ini persis berpola begitu: `Device (LCD)` di `\_SB.PC00.GFX0` dengan `_ADR 0x0400`,
+  `_BCL`/`_BCM`, dan `BRT6` yang memancarkan `Notify(LCD, 0x86)` / `Notify(LCD, 0x87)`, dicapai lewat
+  `_Q66 → NEVT → SMIE → SMEE → EV6 → BRT6`. `BrightnessKeys 1.0.4` sudah aktif di semua EFI di sini.
+- **Langkah berikut (murah):** boot Sequoia, tekan Fn+F11/F12 (Dell ini memetakan kecerahan di situ;
+  Fn+F1/F2 mungkin juga), lihat slider/OSD. Lalu
+  `log show --last 2m --predicate 'eventMessage CONTAINS "brkeys"'` dengan build DEBUG
+  `BrightnessKeys` untuk melihat apakah handler-nya terpanggil.
+- **Penting:** DSDT **tidak punya** device `PNLF` sendiri (hanya field 16-bit bernama `PNLF` yang tak
+  terkait), jadi "pakai PNLF bawaan Dell" bukan opsi — `SSDT-PNLF` ACDT dengan `_UID 0x13` tetap
+  dipakai karena itulah yang membuat slider jalan di bawah WhateverXe.
 - **Selesai bila:** Fn+F11/F12 mengubah brightness dan slider tetap sinkron.
 - **Cadangan:** kondisi sekarang; slider dan CLI `brightness` cukup untuk pemakaian harian.
 
@@ -126,46 +189,74 @@ pindah ke tabel *Yang jalan* setelah lolos uji yang bisa diulang di mesin ini.
 
 ### 4. Sleep / wake
 
-- **Hari ini:** sengaja belum dicoba — grafis dulu. Belum ada uji sleep di Sequoia maupun Tahoe.
-- **Akar masalah:** Tiger Lake + WhateverXe + 4 GB. Sleep di TGL butuh jalur display-wake dibenahi
-  atau panel kembali hitam; hibernasi juga butuh image memori yang muat di RAM 4 GB.
-- **Rencana (issue upstream WhateverXe #199):** HibernationFixup 1.5.4, `ReservedMemory 0x8B000`,
-  `hibernatemode 25`, boot-args `-nodisplaysleepDC6 -noDC9 dc6config=0`,
-  `PowerTimeoutKernelPanic=false`, patch GPRW→XPRW aktif, cek RTC (`RTCMemoryFixup` sudah ada di EFI).
-- **Selesai bila:** 10 kali `pmset sleepnow` manual — layar kembali, tanpa panic, USB dan Wi-Fi pulih,
-  `pmset -g log` menunjukkan pasangan Sleep/Wake yang bersih.
-- **Risiko:** di RAM 4 GB, image hibernasi yang terpotong bisa merusak volume APFS — siapkan USB
-  Sequoia yang bootable dan backup baru sebelum mulai.
+- **Hari ini (diuji 2026-12-02 di Sequoia 15.8.3):** dengan `SSDT-DEEPIDLE` + `S0ixStandby 0.6.7`
+  (labrouss) dan `pmset -a hibernatemode 0 standby 0 powernap 0 tcpkeepalive 0`, macOS **memang**
+  masuk Deep Idle: `IOPMDeepIdleSupported = Yes`, `IOPMSystemSleepType = 7`, dan `pmset -g log`
+  mencatat `Wake … from Deep Idle` dengan `WakeTime: 0.508 sec`.
+- **Tapi belum tidur sungguhan:** fan tetap muter (paket SoC kemungkinan belum mencapai S0ix —
+  SLP_S0 belum diukur), dan **Wi-Fi tidak kembali setelah wake**: interface tetap On tapi scan
+  menghasilkan nol jaringan sampai reboot. `AirPort_RTW88` tidak meng-inisialisasi ulang radio
+  setelah transisi daya (upstream hanya mendokumentasikan `AirportItlwm` Intel yang reconnect).
+- **Diagnosa di mesin ini:** tidak ada sleep assertion yang menahan (`PreventUserIdleSystemSleep = 0`)
+  dan DSDT punya device `LPS0` asli (`_CID PNP0D80`), jadi yang kurang memang method sisi Darwin
+  `\_SB.LPS0` / `\_GPE.LXEN` yang disediakan `SSDT-DEEPIDLE` (bentuknya method, bukan device kedua —
+  tidak bentrok dengan PEPD firmware).
+- **Langkah berikut:** ukur `S0ix (SLP_S0)` (`s0ix-status.sh` / `s0ix-test.sh sleep 120`) dan baca
+  `Last SLP_S0 blockers at halt`; penghalang khas Tiger Lake adalah ISH (`-s0ixishpm`), HD Audio
+  (`-s0ixhdapm`), dan device PCI tanpa driver (`-s0ixd3`). Setelah itu baru masalah Wi-Fi setelah wake.
+- **Catatan rilis:** EFI di repositori ini **tidak** menyertakan `SSDT-DEEPIDLE`/`S0ixStandby` —
+  sleep bersifat opt-in dan eksperimental.
+- **Risiko:** di RAM 4 GB, image hibernasi yang terpotong bisa merusak volume APFS; `hibernatemode 0`
+  (tanpa image hibernasi) menghindari itu dan itulah yang diharapkan S0ixStandby.
 
 ### Cara membantu
 
 Buka Issue berisi kutipan `log show` dan varian EFI yang Anda boot. Laporan dari hardware kembar
 (Samsung NP550XDA, i3-1115G4 / `0x9A78` sama) juga diterima.
 
-## Garis besar instalasi (Tahoe, metode recovery)
+## Garis besar instalasi (metode recovery, flashdisk 16 GB)
 
-1. Format USB (≥16 GB) **FAT32**.
-2. Salin isi `EFI-Tahoe.zip` yang sudah diekstrak (folder `EFI/`) ke root USB.
-3. Siapkan folder recovery Tahoe `com.apple.recovery.boot/` (BaseSystem.dmg + chunklist) —
-   unduh dengan [macrecovery](https://github.com/acidanthera/OpenCorePkg/tree/master/Utilities/macrecovery)
-   (`python3 macrecovery.py -b Mac-CFF7D910A743CAAF -m 00000000000000000 -os latest download`,
-   memberi Tahoe 26.6.2) atau bangun dari `InstallAssistant.pkg` penuh, lalu salin foldernya
-   ke root USB di samping `EFI/`.
-4. Simpan `WhateverXe-Graphics-0.4.5.pkg` di tempat yang terjangkau (USB kedua / HDD) untuk
-   dipasang setelah instalasi.
-2. Boot → **F12** → USB → picker OpenCore → `com.apple.recovery.boot` (macOS Base System).
-3. Di recovery: sambungkan **tethering USB** (HoRNDIS) atau Wi-Fi kalau kext Anda jalan → Utilities → Terminal.
-4. Identifikasi disk: `diskutil list` (NVMe internal = 238 GB; target `nvme0n1p4` di Linux =
-   volume APFS di disk itu).
-5. Jalankan installer Tahoe yang sudah Anda miliki (disarankan: pasang `InstallAssistant.pkg`
-   dengan `installer -pkg … -target /` di macOS yang ada, dapatkan
-   `/Applications/Install macOS Tahoe.app`, lalu
-   `startosinstall --volume /Volumes/<target> --agreetolicense`), **atau** pakai Reinstall macOS
-   online (versi mengikuti katalog recovery Apple — untuk board-id ini **26.6.2**, bukan 26.7.x).
-6. Setelah instalasi selesai dan boot pertama ke Tahoe → buka `WhateverXe-Graphics-0.4.5.pkg` → restart.
-7. Saat semua stabil, pindahkan `EFI-Tahoe/EFI` ke ESP internal (`nvme0n1p1`): tambahkan
-   `EFI/OC` + `EFI/BOOT` di samping `EFI/fedora` dan `EFI/Microsoft` (jangan menimpa keduanya).
-   Chainload OpenCore dari GRUB **tidak disarankan** (masalah emulasi NVRAM).
+Dua cara menyiapkan USB — pilih salah satu:
+
+**A. Pakai aset siap pakai** — ekstrak `pendrive-recovery-Sequoia.zip` (rilis) ke **root** flashdisk
+FAT32. Isinya sudah `EFI/` (Sequoia, MacBookPro16,4, Wi-Fi + BT diterapkan) dan
+`com.apple.recovery.boot/` (recovery Sequoia). Isi SMBIOS Anda dulu di `EFI/OC/config.plist`.
+
+**B. Susun sendiri**
+
+1. Format USB (≥16 GB) **FAT32** (GPT).
+2. Salin folder EFI hasil ekstrak (`EFI-Sequoia-MBP164/EFI` untuk Sequoia, `EFI-Tahoe/EFI` untuk
+   Tahoe) ke root USB — ZIP rilis memakai nama folder sebagai level teratas, jadi jangan ekstrak
+   terlalu dalam.
+3. Siapkan folder recovery `com.apple.recovery.boot/` (BaseSystem.dmg + chunklist) — unduh dengan
+   [macrecovery](https://github.com/acidanthera/OpenCorePkg/tree/master/Utilities/macrecovery)
+   (`python3 macrecovery.py -b Mac-7BA5B2D9E42DDD94 -m 00000000000000000 -os latest download` untuk
+   Sequoia, `Mac-CFF7D910A743CAAF` untuk Tahoe) atau bangun dari `InstallAssistant.pkg` penuh, lalu
+   salin foldernya ke root USB di samping `EFI/`.
+4. Simpan `WhateverXe-Graphics-*.pkg` di tempat yang terjangkau (USB kedua / HDD) untuk dipasang
+   setelah instalasi — **0.4.5 untuk WhateverXe 0.8.6**, 0.4.4 untuk 0.8.3. Keduanya harus cocok.
+
+**Instalasi**
+
+5. Boot → **F12** → USB → picker OpenCore → `com.apple.recovery.boot` (macOS Base System).
+6. Di recovery: sambungkan **tethering USB** (HoRNDIS) atau Wi-Fi kalau muncul → Utilities → Terminal.
+7. Identifikasi disk: `diskutil list` (NVMe internal = 238 GB; `nvme0n1p4` di Linux = container APFS
+   di disk itu). Hapus container itu dari Disk Utility, atau `diskutil apfs deleteContainer` lalu
+   buat ulang — **jangan sentuh slice Windows/Fedora**.
+8. Jalankan installer yang Anda miliki (disarankan: pasang `InstallAssistant.pkg` di macOS yang ada
+   dengan `installer -pkg … -target /`, dapatkan `/Applications/Install macOS Sequoia.app`, lalu
+   `startosinstall --volume /Volumes/<target> --agreetolicense`), **atau** pakai *Reinstall macOS*
+   online (versi tergantung katalog recovery Apple: 15.6.1 untuk Sequoia, 26.6.2 untuk Tahoe pada
+   board-id yang diuji).
+9. Setelah boot pertama → pasang `WhateverXe-Graphics-0.4.5.pkg` → restart. Verifikasi dengan
+   `system_profiler SPDisplaysDataType` (VRAM, `Metal 2`).
+10. Wi-Fi dan Bluetooth sudah dikonfigurasi di EFI; verifikasi dengan
+    `system_profiler SPAirPortDataType` dan `system_profiler SPBluetoothDataType`. Kalau Bluetooth
+    masih Off, periksa lagi resep dua langkah di atas.
+11. Saat semua stabil, pindahkan EFI ke ESP internal (`nvme0n1p1`): tambahkan `EFI/OC` + `EFI/BOOT`
+    di samping `EFI/fedora` dan `EFI/Microsoft` (jangan menimpa; backup `BOOTx64.efi` yang ada).
+    Chainload OpenCore dari GRUB **tidak disarankan** (masalah emulasi NVRAM). Tetap boot dari
+    flashdisk juga sah — itulah yang dilakukan mesin ini sekarang.
 
 ### Peringatan ukuran USB
 
@@ -194,10 +285,16 @@ di atas cukup dengan 16 GB.
   yang dipakai. Keharusan PNLF `_UID 19` didokumentasikan upstream di issue #211.
 - [AMFIAnchor](https://github.com/b00t0x/AMFIAnchor) oleh b00t0x — trust AMFI berbasis anchor untuk
   payload Graphics yang ditandatangani.
-- [AirportRTW](https://github.com/souissiak1-maker/AirportRTW) (lineage senmiko) dan
-  [AirPort_RTW88](https://github.com/xnoah222/Airport_RTW88) /
-  [Realtek-AirPort-Family](https://github.com/xnoah222/Realtek-AirPort-Family) (xnoah222) —
-  opsi Wi-Fi Realtek.
+- [AirPort_RTW88](https://github.com/xnoah222/AirPort_RTW88) /
+  [Realtek-AirPort-Family](https://github.com/xnoah222/Realtek-AirPort-Family) (xnoah222) — driver
+  Wi-Fi Realtek + legacy stack yang jalan di Sequoia di mesin ini, dan
+  [AirportRTW](https://github.com/souissiak1-maker/AirportRTW) (lineage senmiko) — disimpan sebagai
+  cadangan yang dimatikan.
+- [S0ixStandby](https://github.com/labrouss/S0ixStandby) oleh labrouss — sleep Deep Idle (S0ix) di
+  laptop Intel; dipakai untuk mencari tahu di mana sleep berhenti di mesin ini (tidak disertakan
+  di EFI rilis).
+- [RealtekBluetoothFirmware](https://github.com/thegwchr/RealtekBluetoothFirmware) oleh thegwchr —
+  upload firmware untuk combo BT Realtek; konfigurasi yang bekerja (urutan + NVRAM) ada di atas.
 - OpenCorePkg, Lilu, VirtualSMC, AppleALC, VoodooPS2, BrightnessKeys, RestrictEvents, ECEnabler,
   CPUFriend, RTCMemoryFixup, BlueToolFixup oleh acidanthera dan kontributor; HoRNDIS oleh jwise.
 - USB map dibuat dengan USBToolBox; SMBIOS dibuat dengan GenSMBIOS (identitas dihapus di repo ini).
