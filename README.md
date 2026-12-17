@@ -7,6 +7,10 @@ Graphics `8086:9A78`.
 
 - macOS Sequoia 15.8.3 boots and runs on the machine this repository was built for.
   `EFI-Sequoia/` is the tested EFI.
+- The current EFIs ship WhateverXe 0.9.0 (binary sha256 `3f5af800…`). Sequoia
+  boot and Wi-Fi were verified with WhateverXe 0.8.7; the 0.9.0 files have not
+  been boot-tested on this machine yet. WhateverXe-Graphics 0.4.6 remains the
+  matching graphics package.
 - Wi-Fi connects through `AirportRTW.kext 2.3.3` (Sequoia build) with native
   `IO80211Family 1.5.0` and native `IOSkywalkFamily`. The legacy `AirPort_RTW88`
   stack and the `com.apple.iokit.IOSkywalkFamily` block are disabled.
@@ -50,13 +54,13 @@ Full hardware report: [`docs/hardware-report.json`](docs/hardware-report.json)
 
 | Path | Contents |
 |---|---|
-| [`EFI-Sequoia/`](EFI-Sequoia/) | Tested Sequoia 15.8.x EFI. `AirportRTW 2.3.3` Sequoia build, WhateverXe 0.8.7, BroadTek 1.0.0, Fn brightness fix, SMBIOS model `MacBookPro16,2` with blank identity fields. |
-| [`EFI-Tahoe/`](EFI-Tahoe/) | Tahoe 26.7.x EFI, not boot-tested. `AirportRTW 2.3.3` Tahoe build, WhateverXe 0.8.7, BroadTek 1.0.0, Bluetooth order and NVRAM keys aligned with Sequoia, Fn brightness fix, SMBIOS model `MacBookPro16,2` with blank identity fields. Keeps `-v` for first-boot diagnosis. |
-| [`EFI-Dell-3511-Monterey/`](EFI-Dell-3511-Monterey/) | Historical Monterey 12.7.6 EFI, not updated in v1.3. |
+| [`EFI-Sequoia/`](EFI-Sequoia/) | Tested Sequoia 15.8.x EFI. `AirportRTW 2.3.3` Sequoia build, WhateverXe 0.9.0, BroadTek 1.0.0, Fn brightness fix, SMBIOS model `MacBookPro16,2` with blank identity fields. |
+| [`EFI-Tahoe/`](EFI-Tahoe/) | Tahoe 26.7.x EFI, not boot-tested. `AirportRTW 2.3.3` Tahoe build, WhateverXe 0.9.0, BroadTek 1.0.0, Bluetooth order and NVRAM keys aligned with Sequoia, Fn brightness fix, SMBIOS model `MacBookPro16,2` with blank identity fields. Keeps `-v` for first-boot diagnosis. |
+| [`EFI-Dell-3511-Monterey/`](EFI-Dell-3511-Monterey/) | Historical Monterey 12.7.6 EFI, not updated in v1.4. |
 | [`docs/`](docs/) | Hardware report and the original Monterey guide. Some folders named in the old Monterey guide (`efi-dell-3511-xe/`, `installer/`) were removed from this repository. |
 | `build-efi.py`, `fix-exitbs.py` | Historical Monterey build helper and Tiger Lake `EXITBS` patch script. |
 
-Release v1.3 assets on the
+Release v1.4 assets on the
 [Releases page](https://github.com/aditdotid/Hackintosh-Dell-Inspiron-15-3511/releases/latest):
 
 | Asset | Contents |
@@ -111,7 +115,7 @@ Sequoia 15.8.3 (2026-12-02) had two parts:
 Deleting those keys in `NVRAM -> Delete` without writing values is not enough. The
 controller is never marked OK and `bluetoothd` stalls.
 
-The v1.3 EFIs keep both parts. They also include `BroadTek.kext 1.0.0` immediately
+The current EFIs keep both parts. They also include `BroadTek.kext 1.0.0` immediately
 after `Lilu.kext`, with boot-args `-broadtekdbg` and `-broadtekadvaddr`. BroadTek
 patches the `bluetoothd` BLE advertising path and HCI advertising commands for the
 Realtek controller.
@@ -151,8 +155,8 @@ Tested on Sequoia 15.8.3 unless noted otherwise.
 
 | Item | State |
 |---|---|
-| Boot to Sequoia 15.8.3 | Works with `EFI-Sequoia/` (WhateverXe 0.8.7). |
-| Graphics acceleration | Verified earlier with WhateverXe 0.8.6 + WhateverXe-Graphics 0.4.5 (`Metal 2`, VRAM 1536 MB, 1920x1080@60). The v1.3 EFIs ship WhateverXe 0.8.7; use the matching WhateverXe-Graphics 0.4.6 package. |
+| Boot to Sequoia 15.8.3 | Works with `EFI-Sequoia/` (verified with WhateverXe 0.8.7; 0.9.0 not boot-tested yet). |
+| Graphics acceleration | Verified earlier with WhateverXe 0.8.6 + WhateverXe-Graphics 0.4.5 (`Metal 2`, VRAM 1536 MB, 1920x1080@60). The current EFIs ship WhateverXe 0.9.0; use the matching WhateverXe-Graphics 0.4.6 package. |
 | Brightness slider | Works with `SSDT-PNLF` `_UID 19`. |
 | Fn brightness keys | Works: `Fn+F6` down, `Fn+F7` up. |
 | Audio | Works: AppleALC `layout-id 13`. |
@@ -243,7 +247,8 @@ guide is kept at [`docs/README-monterey.md`](docs/README-monterey.md) with the
 `EFI-Dell-3511-Monterey/` folder. Version v1.2 documented Sequoia 15.8.3 with the
 legacy `AirPort_RTW88` Wi-Fi stack. Version v1.3 updates the Sequoia EFI to the
 native AirportRTW stack, adds BroadTek, fixes the Fn brightness patch, ships
-WhateverXe 0.8.7, and aligns the Tahoe EFI.
+WhateverXe 0.8.7, and aligns the Tahoe EFI. Version v1.4 updates WhateverXe from
+0.8.7 to 0.9.0 and keeps WhateverXe-Graphics 0.4.6.
 
 ## Credits
 

@@ -101,8 +101,8 @@ b55758219af1b12b1c0e5e116ff1ee65dc5d8484086e5231103c242a5858a1e5  ./OC/Kexts/Voo
 d729d7ba0def0e3c71ded9b4908a1752ac4784c93e631fc7f07fcf7b9fdf89e2  ./OC/Kexts/VoodooPS2Controller.kext/Contents/PlugIns/VoodooPS2Mouse.kext/Contents/MacOS/VoodooPS2Mouse
 1ec54c8c364bbd407c772039b33e38e538752b9de84f6320ee5c43050aedd9f0  ./OC/Kexts/VoodooPS2Controller.kext/Contents/PlugIns/VoodooPS2Trackpad.kext/Contents/Info.plist
 718585e226a091298ad1c5a674e53205be30249979838cea1ba18eb298175eb1  ./OC/Kexts/VoodooPS2Controller.kext/Contents/PlugIns/VoodooPS2Trackpad.kext/Contents/MacOS/VoodooPS2Trackpad
-0336440e9586f28471e1a0e59496b34a57d818bc0ec246e2c78a4a6ce487b9f2  ./OC/Kexts/WhateverXe.kext/Contents/Info.plist
-81a1c610a7d2a43af4f4970d20152b606081b217cb6f8efa36139ff0fb6b4c3f  ./OC/Kexts/WhateverXe.kext/Contents/MacOS/WhateverXe
+09b0103eba9f0524452b95a1b064abcde081e5cce4249a5813c2738898a597df  ./OC/Kexts/WhateverXe.kext/Contents/Info.plist
+3f5af800b8dab5b435e56da0bfdce9f4dcf39cc117ddb330107904f715948989  ./OC/Kexts/WhateverXe.kext/Contents/MacOS/WhateverXe
 9ef21f9d846a992c030fa5858736a6d9efa70a3b4ad88b8d747338bb457b14d4  ./OC/OpenCore.efi
 e7c7c7c062d13068c2d003000d0ded3f0ec01ffeaecad386824e20c05d6e9b85  ./OC/Resources/Image/.DS_Store
 058208aeac6010f1979a86a1d9990c988eeb495c171f04d9444d2eed97910222  ./OC/Resources/Image/Acidanthera/Chardonnay/AppleRecv.icns
