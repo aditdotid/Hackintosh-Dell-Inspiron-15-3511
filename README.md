@@ -1,29 +1,32 @@
-# macOS Tahoe 26 / Sequoia 15 — Dell Inspiron 15 3511 (i3-1115G4, Intel UHD 8086:9A78)
+# macOS Sequoia 15.8.3 / Tahoe 26.7.x for Dell Inspiron 15 3511
 
-OpenCore EFI and recovery kit for **Dell Inspiron 15 3511** (Tiger Lake-UP3 i3-1115G4, 2C/4T,
-Intel UHD Graphics `8086:9A78` 48 EU, no dGPU), built and tested by walking through the
-whole process on the actual machine — Monterey → Sequoia-prep → Tahoe.
+OpenCore EFI for the Dell Inspiron 15 3511 with Intel Core i3-1115G4 and Intel UHD
+Graphics `8086:9A78`.
 
-> **Status (2026-12-02)**: **macOS Sequoia 15.8.3 is installed and running on this exact machine** —
-> WhateverXe 0.8.6 + Graphics 0.4.5 (Metal 2, VRAM 1536 MB), **Wi-Fi works**
-> (`AirPort_RTW88 2.0.1` + `IO80211FamilyLegacy 1200.12.2b1` + `IOSkywalkFamily 1.0`) and
-> **Bluetooth works** (Realtek combo — the two-step fix is documented below). Tahoe 26.7.3 is
-> **not** installed yet. Sleep/Deep Idle is experimental and currently costs you Wi-Fi after wake.
-> Report your results in Issues.
+## Status (2026-12-18)
 
-## Project history
+- macOS Sequoia 15.8.3 boots and runs on the machine this repository was built for.
+  `EFI-Sequoia/` is the tested EFI.
+- Wi-Fi connects through `AirportRTW.kext 2.3.3` (Sequoia build) with native
+  `IO80211Family 1.5.0` and native `IOSkywalkFamily`. The legacy `AirPort_RTW88`
+  stack and the `com.apple.iokit.IOSkywalkFamily` block are disabled.
+- The Fn brightness keys `Fn+F6` (down) and `Fn+F7` (up) work in Sequoia 15.8.3 after
+  the `ACPI/Patch[0]` (`_OSI -> XOSI`) `Count` was changed from `0` to `21`.
+- Internal audio works with AppleALC `layout-id 13`.
+- Bluetooth is under investigation. With the older `AirPort_RTW88` stack, Bluetooth
+  worked with `BlueToolFixup` loaded before `RealtekBluetoothFirmware` plus two NVRAM
+  keys. After switching to AirportRTW, the toggle turns On but the Mac does not
+  discover devices. The cause is not known yet. The current EFI keeps the old
+  Bluetooth recipe and adds `BroadTek.kext 1.0.0`.
+- AirDrop and AWDL are not verified working. AirDrop needs BLE and AWDL. BroadTek
+  covers the BLE side; AWDL support for RTL8821CE on this AirportRTW build has not
+  been established.
+- Tahoe 26.7.x has not been boot-tested. `EFI-Tahoe/` is provided for testing and is
+  marked untested.
 
-This repository started as a **Monterey 12.7.6** EFI for this laptop (see
-[`docs/README-monterey.md`](docs/README-monterey.md) — the original bilingual guide,
-`EFI-Dell-3511-Monterey/` and `efi-dell-3511-xe/` folders, plus `build-efi.py` and the
-verified `fix-exitbs.py`). Monterey is still proven-working on this machine with the
-WhateverXe stack and the PNLF `_UID 19` backlight fix.
-
-The current focus is **Tahoe 26.7.x**, with **Sequoia 15.8.3 installed on the real machine on
-2026-12-02** and used to prove the Darwin-24 stack: WhateverXe 0.8.6 + Graphics 0.4.5 (the
-tested pairing), SMBIOS MacBookPro16,4, plus the Wi-Fi and Bluetooth fixes described below.
-The Sequoia EFIs in this repository therefore ship the same WEX 0.8.6 / Graphics 0.4.5 pairing,
-not the old 0.8.3 / 0.4.4 one.
+This repository ships EFI folders only. Recovery media and installers are not part
+of the release archives; the install outline below shows how to build them from
+Apple's files.
 
 ## Hardware (verified from the machine)
 
@@ -32,286 +35,242 @@ not the old 0.8.3 / 0.4.4 one.
 | Laptop | Dell Inspiron 15 3511, BIOS 1.48.0 (UEFI, Secure Boot off, Above 4G on) |
 | CPU | Intel Core i3-1115G4 (Tiger Lake-UP3, 2C/4T) |
 | iGPU | Intel UHD Graphics G4 `8086:9A78` (48 EU), `PciRoot(0x0)/Pci(0x2,0x0)`, ACPI `\_SB.PC00.GFX0` |
-| Display | AUO4199 eDP 1920×1080 (60 Hz) |
-| Audio | Realtek ALC3204 `10EC:0236` (HDEF, AppleALC **layout-id 13**) |
+| Display | AUO4199 eDP 1920x1080 (60 Hz) |
+| Audio | Realtek ALC3204 `10EC:0236` (HDEF, AppleALC `layout-id 13`) |
 | Wi-Fi | Realtek RTL8821CE `10EC:C821` (PCIe) |
 | Bluetooth | Realtek `0BDA:C829` (USB, internal port via USBMap) |
-| Input | PS/2 keyboard (VoodooPS2), I2C HID touchpad `27C6:0D43` (PS/2 fallback works; I2C not solved) |
+| Input | PS/2 keyboard (VoodooPS2), I2C HID touchpad `27C6:0D43` (PS/2 fallback works; I2C is not solved) |
 | Storage | NVMe Lexar NM620 256 GB + SATA WDC WD5000LPCX |
-| RAM | 4 GB single-channel (DIMM B) — installer is slow, 8 GB recommended |
+| RAM | 4 GB single-channel (DIMM B); 8 GB is recommended for installers and heavy apps |
 | BIOS notes | No CFG Lock toggle (quirks required), VT-d on (DisableIoMapper), no Fastboot option, AHCI/NVMe mode |
 
 Full hardware report: [`docs/hardware-report.json`](docs/hardware-report.json)
 
 ## Repository layout
 
-| Path | What it is |
+| Path | Contents |
 |---|---|
-| [`EFI-Tahoe/`](EFI-Tahoe/) | EFI for **macOS Tahoe 26.7.x** — WhateverXe **0.8.6**, SMBIOS **MacBookPro16,4**; Wi-Fi/BT fixes applied by analogy (untested on Tahoe) |
-| [`EFI-Sequoia/`](EFI-Sequoia/) | EFI for **macOS Sequoia 15.8.x** — WhateverXe **0.8.6**, SMBIOS **MacBookAir9,1** (legacy identity, same stack) |
-| [`EFI-Sequoia-MBP164/`](EFI-Sequoia-MBP164/) | **Recommended Sequoia EFI** — same as above with SMBIOS **MacBookPro16,4**; this is the folder that booted Sequoia 15.8.3 on the real machine |
-| `EFI-Tahoe.zip` (release asset) | EFI Tahoe only (no recovery) — SMBIOS blank |
-| `EFI-Sequoia.zip` (release asset) | EFI Sequoia only (no recovery) — SMBIOS blank |
-| `EFI-Sequoia-MBP164.zip` (release asset) | EFI Sequoia with MBP16,4 identity (no recovery) — SMBIOS blank |
-| [`docs/hardware-report.json`](docs/hardware-report.json) | Verified hardware dump of this exact machine |
+| [`EFI-Sequoia/`](EFI-Sequoia/) | Tested Sequoia 15.8.x EFI. `AirportRTW 2.3.3` Sequoia build, WhateverXe 0.8.7, BroadTek 1.0.0, Fn brightness fix, SMBIOS model `MacBookPro16,2` with blank identity fields. |
+| [`EFI-Tahoe/`](EFI-Tahoe/) | Tahoe 26.7.x EFI, not boot-tested. `AirportRTW 2.3.3` Tahoe build, WhateverXe 0.8.7, BroadTek 1.0.0, Bluetooth order and NVRAM keys aligned with Sequoia, Fn brightness fix, SMBIOS model `MacBookPro16,2` with blank identity fields. Keeps `-v` for first-boot diagnosis. |
+| [`EFI-Dell-3511-Monterey/`](EFI-Dell-3511-Monterey/) | Historical Monterey 12.7.6 EFI, not updated in v1.3. |
+| [`docs/`](docs/) | Hardware report and the original Monterey guide. Some folders named in the old Monterey guide (`efi-dell-3511-xe/`, `installer/`) were removed from this repository. |
+| `build-efi.py`, `fix-exitbs.py` | Historical Monterey build helper and Tiger Lake `EXITBS` patch script. |
+
+Release v1.3 assets on the
+[Releases page](https://github.com/aditdotid/Hackintosh-Dell-Inspiron-15-3511/releases/latest):
+
+| Asset | Contents |
+|---|---|
+| `EFI-Sequoia.zip` | `EFI-Sequoia/EFI/` only, 486 files, SMBIOS blank |
+| `EFI-Tahoe.zip` | `EFI-Tahoe/EFI/` only, 475 files, SMBIOS blank |
 
 ## SMBIOS policy
 
-All EFI folders in this repository ship with **blank serial / MLB and zero UUID / ROM**
-(`SystemUUID = 00000000-…-000000000000`, `ROM = 00…00`). The model (`MacBookPro16,4` /
-`MacBookAir9,1`) is part of the configuration and stays.
+Every EFI folder in this repository ships with blank SMBIOS identity fields:
+`SystemSerialNumber` and `MLB` are empty, `SystemUUID` is
+`00000000-0000-0000-0000-000000000000`, and `ROM` is six zero bytes. The model
+(`MacBookPro16,2`) stays because it is part of the configuration.
 
-**You must generate your own identity** with [GenSMBIOS](https://github.com/corpnewt/GenSMBIOS)
-and fill `PlatformInfo → Generic → SystemSerialNumber, MLB, SystemUUID, ROM` before booting
-with Apple services. Never publish a filled config.
+Generate your own identity with
+[GenSMBIOS](https://github.com/corpnewt/GenSMBIOS) and fill
+`PlatformInfo -> Generic -> SystemSerialNumber, MLB, SystemUUID, ROM` before signing
+in to Apple services. Do not publish a config with a filled identity.
 
-## Wi-Fi and Bluetooth: what actually made them work (Sequoia 15.8.3)
+## Wi-Fi
 
-Both cards are Realtek and both needed more than "add the kext". This is the exact configuration
-that came up on the real machine on 2026-12-02, and it is what the EFI folders in this repository
-already contain.
+The tested Sequoia EFI uses the native AirportRTW stack:
 
-### Wi-Fi — RTL8821CE `10EC:C821`
+- `AMFIPass.kext 1.4.1` is enabled and `AirportRTW.kext 2.3.3` (senmiko) loads
+  right after it. AirportRTW uses native `IO80211Family 1.5.0` and native
+  `IOSkywalkFamily`.
+- `Kernel -> Block` entry `com.apple.iokit.IOSkywalkFamily` is disabled.
+- The legacy `IOSkywalkFamily.kext`, `IO80211FamilyLegacy.kext`, and
+  `AirPort_RTW88.kext` files stay in `EFI-Sequoia/` as disabled fallbacks. Do not
+  enable the legacy stack and AirportRTW at the same time.
+- `SecureBootModel = Disabled`, `csr-active-config = 03080000`, and boot-arg
+  `-amfipassbeta` are included.
 
-Three kexts, in this order in `Kernel → Add`, plus one blocklist entry:
+Sequoia 15.8.3 connected with this configuration on 2026-12-18. The Tahoe EFI uses
+the Tahoe build of AirportRTW 2.3.3 with the same native-stack arrangement, but it
+has not been boot-tested.
 
-1. `IOSkywalkFamily.kext` (1.0)
-2. `IO80211FamilyLegacy.kext` (1200.12.2b1)
-3. `AirPort_RTW88.kext` (2.0.1, xnoah222 — personality `0xC82110EC`/`0xB82110EC` matches this card)
-4. `Kernel → Block`: `com.apple.iokit.IOSkywalkFamily`, `Exclude`, MinKernel `23.0.0`,
-   MaxKernel `25.99.99` — the native Skywalk must be blocked so the shipped one loads.
+AWDL and AirDrop are not verified. Check `ifconfig awdl0` in macOS to see whether
+an AWDL interface exists on this driver build.
 
-`AMFIPass.kext` only needs Lilu and can sit anywhere after it; `SecureBootModel = Disabled` and
-`csr-active-config = 03080000` are required as usual. `AirportRTW.kext` (senmiko lineage) ships
-**disabled** as a fallback — never enable both Wi-Fi drivers at once.
+## Bluetooth and AirDrop
 
-> Why the earlier EFIs had no Wi-Fi at all: they blocked native `IOSkywalkFamily` **without**
-> shipping a replacement, and `AirportRTW 2.3.3` had no legacy stack. Blocking without replacing is
-> a dead end on Sequoia.
+The Bluetooth recipe that worked with the previous `AirPort_RTW88` Wi-Fi stack on
+Sequoia 15.8.3 (2026-12-02) had two parts:
 
-Limits that remain: AWDL/AirDrop is not there yet (upstream AWDL/P2P is still experimental — see
-roadmap #3), WPA3 only partial, and after a Deep-Idle sleep the driver does not re-initialise the
-radio (see roadmap #4).
-
-### Bluetooth — RTL8821C combo `0BDA:C829`
-
-Two things, both mandatory. With only one of them the controller rises on USB/HCI but the
-Bluetooth pane never finishes turning On:
-
-1. **Kext order** — `BlueToolFixup.kext` must be loaded **before** `RealtekBluetoothFirmware.kext`
-   in `Kernel → Add`.
-2. **NVRAM keys** in `NVRAM → 7C436110-AB2A-4BBB-A880-FE41995C9F82 → Add`:
+1. `BlueToolFixup.kext 2.7.2` must load before `RealtekBluetoothFirmware.kext 1.0.2`
+   in `Kernel -> Add`.
+2. In `NVRAM -> 7C436110-AB2A-4BBB-A880-FE41995C9F82 -> Add`:
    - `bluetoothExternalDongleFailed` = `00` (data, 1 byte)
    - `bluetoothInternalControllerInfo` = `0000000000000000000000000000` (data, 14 bytes)
 
-   Deleting those keys (`NVRAM → Delete`) without writing values is **not** enough — the controller
-   is never marked OK and `bluetoothd` stalls.
+Deleting those keys in `NVRAM -> Delete` without writing values is not enough. The
+controller is never marked OK and `bluetoothd` stalls.
 
-What is *not* the problem (verified): the firmware and config blobs for the 8821C are already
-embedded in `RealtekBluetoothFirmware 1.0.2` (`rtl8821c_fw.bin`, `rtl8821c_config.bin`), the USB
-port is already mapped as *Internal* (255, port `0x0A` / HS10) and the device ID `0bda:c829` has a
-personality. Check with `system_profiler SPBluetoothDataType`; if it is on, pairing works.
+The v1.3 EFIs keep both parts. They also include `BroadTek.kext 1.0.0` immediately
+after `Lilu.kext`, with boot-args `-broadtekdbg` and `-broadtekadvaddr`. BroadTek
+patches the `bluetoothd` BLE advertising path and HCI advertising commands for the
+Realtek controller.
 
-Caveat for the future: `BlueToolFixup 2.7.2` is old and has an open upstream report about certain
-chipsets on Ventura and newer — if Bluetooth breaks again after a macOS update, look there first.
+Current problem: after switching the Wi-Fi driver to AirportRTW, the Bluetooth
+toggle turns On but the Mac does not find devices. The cause has not been
+diagnosed yet. Diagnostic output from macOS (`ioreg` BroadTek properties and
+`bluetoothd` logs) is still needed before claiming Bluetooth works on this EFI.
+`BlueToolFixup 2.7.2` is also old; keep it in mind if Bluetooth breaks after a
+macOS update.
 
-## What works / known limits
+AirDrop needs BLE for discovery and AWDL for the data path. BroadTek addresses
+BLE advertising; it does not add AWDL to the Wi-Fi driver. If `awdl0` is absent or
+down, a working Bluetooth half alone will not make AirDrop transfers succeed.
 
-Tested on **Sequoia 15.8.3** on this machine (2026-12-02) unless stated otherwise; Monterey rows are
-historical.
+## Fn brightness keys
 
-| Feature | State |
+`Fn+F6` (brightness down) and `Fn+F7` (brightness up) were confirmed working in
+Sequoia 15.8.3 on 2026-12-18.
+
+The earlier failure came from `ACPI/Patch[0]` (`_OSI -> XOSI`) with `Count = 0`.
+That patch also matched the `\_SB_` + `OSID` name boundary inside `SMEE`, which
+turned `\_SB.OSID` into `\_SBX.OSID` and returned `AE_NOT_FOUND`. The brightness
+notification chain `ECDV._Q66 -> NEVT -> SMIE -> SMEE -> EV6 -> BRT6 ->
+Notify(LCD, 0x86/0x87)` stopped before reaching the LCD notify.
+
+The fix sets `Count` to `21`. This DSDT has 22 matches: 21 real `_OSI` calls plus
+one boundary that must stay intact. Keep `Count = 21` as long as the DSDT is
+unchanged.
+
+The brightness slider works through `SSDT-PNLF` with `_UID = 0x13 (19)`, which
+WhateverXe requires for its backlight profile (`XeBacklightProfile::eligible()`).
+
+## What works and what is open
+
+Tested on Sequoia 15.8.3 unless noted otherwise.
+
+| Item | State |
 |---|---|
-| Graphics acceleration (Metal) via WhateverXe | ✅ Sequoia 15.8.3 — WhateverXe **0.8.6** + Graphics **0.4.5**, `Metal 2`, VRAM 1536 MB, 1920×1080@60. Tahoe pending |
-| Brightness slider | ✅ after the **PNLF `_UID = 0x13 (19)` fix** — WhateverXe only installs a backlight profile when PNLF `_UID` is 19 (`XeBacklightProfile::eligible()`); upstream issue #211 |
-| Fn brightness keys | ⚠️ **untested after a correction**: `BrightnessKeys 1.0.4` is enabled in these EFIs and its source shows it *does* handle the ACPI video-extension notifications `Notify(LCD, 0x86/0x87)` — the earlier "scan codes only" claim was wrong. Dell sends those notifications through `_Q66 → NEVT → SMIE → SMEE → EV6 → BRT6`. Worth one test before declaring it impossible. Fn volume/mute work (HID consumer keys) |
-| Audio (internal speakers) | ✅ AppleALC layout-id 13 (user-confirmed setting) |
-| Wi-Fi | ✅ Sequoia 15.8.3 — `AirPort_RTW88 2.0.1` (xnoah222) + `IO80211FamilyLegacy 1200.12.2b1` + `IOSkywalkFamily 1.0`, native AirPort interface, WPA2 fine, WPA3 partial. **AWDL/AirDrop: not yet** — the driver's AWDL/P2P code is still experimental upstream (some Realtek cards are reported working on **Tahoe only**; not this one yet, see roadmap #3). `AirportRTW 2.3.3` ships disabled as a fallback |
-| Bluetooth | ✅ Sequoia 15.8.3 — Realtek `0BDA:C829` combo. Needs **two** things: `BlueToolFixup` loaded **before** `RealtekBluetoothFirmware`, and the NVRAM keys below. Controller turns On, scans and pairs |
-| USB tethering (HoRNDIS) | ✅ proven in recovery (Monterey era); **HoRNDIS on Tahoe untested** — `kpi.unsupported=15.0` may be rejected on Darwin 25 |
-| Sleep / Deep Idle | ⚠️ experimental — `SSDT-DEEPIDLE` + `S0ixStandby 0.6.7` make macOS enter *Deep Idle* sleep (type 7) and wake in ~0.5 s, but the package likely never reaches S0ix (fan keeps spinning, SLP_S0 not yet measured) and **Wi-Fi does not come back after wake** (interface On, zero networks — needs a reboot). Not shipped in these EFIs |
-| NVMeFix | ❌ deliberately disabled — caused `IONVMeController` hang on this machine |
+| Boot to Sequoia 15.8.3 | Works with `EFI-Sequoia/` (WhateverXe 0.8.7). |
+| Graphics acceleration | Verified earlier with WhateverXe 0.8.6 + WhateverXe-Graphics 0.4.5 (`Metal 2`, VRAM 1536 MB, 1920x1080@60). The v1.3 EFIs ship WhateverXe 0.8.7; use the matching WhateverXe-Graphics 0.4.6 package. |
+| Brightness slider | Works with `SSDT-PNLF` `_UID 19`. |
+| Fn brightness keys | Works: `Fn+F6` down, `Fn+F7` up. |
+| Audio | Works: AppleALC `layout-id 13`. |
+| Wi-Fi | Works: `AirportRTW 2.3.3` Sequoia build connects. |
+| Bluetooth | Under investigation after the AirportRTW switch: On toggle, no devices discovered. The previous `BlueToolFixup` + `RealtekBluetoothFirmware` order and NVRAM recipe worked on the legacy Wi-Fi stack. |
+| AirDrop / Handoff | Not verified; needs BLE and AWDL. AWDL on this Wi-Fi driver build is not established. |
+| USB tethering (HoRNDIS) | Proven in recovery on Monterey. Not tested on Tahoe; `kpi.unsupported=15.0` may reject the kext on Darwin 25. |
+| Touchpad I2C | Not solved. PS/2 fallback works; `VoodooI2C` entries are disabled. |
+| Sleep / Deep Idle | Experimental, not shipped in these EFIs. See below. |
+| NVMeFix | Disabled on purpose; it caused an `IONVMeController` hang on this machine. |
+| Tahoe 26.7.x | EFI provided in `EFI-Tahoe/`, not boot-tested. |
 
-## Roadmap
+## Sleep and wake (not shipped)
 
-Open work, in the order it will be tackled. Each item states what blocks it today, the concrete
-first step, and the definition of done — no dates are promised. Items move to
-*What works* only after a reproducible test on this exact hardware.
+On 2026-12-02, Sequoia 15.8.3 with `SSDT-DEEPIDLE` and `S0ixStandby 0.6.7`
+entered Deep Idle sleep (`IOPMSystemSleepType = 7`) and woke in about 0.5 seconds
+(`WakeTime: 0.508 sec`). The fan kept running, so the package likely never reached
+S0ix (`SLP_S0` was not measured). Wi-Fi did not return after wake: the interface
+stayed On but scans returned zero networks until a reboot.
 
-| # | Goal | Today | Blocker | Effort |
-|---|---|---|---|---|
-| 1 | Bluetooth on | ✅ **done** (Sequoia 15.8.3, 2026-12-02) | was: kext order + missing NVRAM keys | — |
-| 2 | Fn brightness keys | Slider works; keys untested with the corrected `BrightnessKeys` understanding | needs one real test (see below) | S |
-| 3 | AirDrop / Handoff | Not yet — AWDL/P2P in the driver is still experimental upstream | AWDL not implemented in released builds; some Realtek cards already do it on Tahoe only | M |
-| 4 | Sleep / wake | Deep Idle enters/wakes, but Wi-Fi dies after wake | TGL package never reaches S0ix; RTW88 driver does not re-init | L |
+Those files are not included in `EFI-Sequoia/` or `EFI-Tahoe/`. Treat sleep and
+wake as experimental on this machine.
 
-### 1. Bluetooth (Realtek `0BDA:C829`) — solved ✅
+## Install outline
 
-- **Was:** the USB device enumerated on its internal port and HCI came up, but `bluetoothd` spun and
-  never finished powering the controller On. Nothing paired, no BLE.
-- **Root cause (found 2026-12-02):** two configuration details, not a missing kext —
-  `BlueToolFixup` was loaded *after* `RealtekBluetoothFirmware`, and the two NVRAM keys were only
-  deleted, never written. Full recipe: see
-  [Wi-Fi and Bluetooth](#wi-fi-and-bluetooth-what-actually-made-them-work-sequoia-1583).
-- **Verified:** controller turns On in `system_profiler SPBluetoothDataType`, devices are found.
-- **Still open:** AirDrop needs BLE *and* AWDL; the Wi-Fi driver has no AWDL, so #3 still needs a
-  card swap.
+Use a USB flash drive with FAT32 (GPT).
 
-### 2. Fn brightness keys
+1. Use at least 16 GB for the recovery method. A full `createinstallmedia` USB
+   needs at least 32 GB; a 16 GB drive failed with an additional 1.76 GB needed
+   message during testing.
+2. Download a release ZIP and extract it. Copy `EFI-Sequoia/EFI` or `EFI-Tahoe/EFI`
+   to the USB root as `EFI/`. The ZIP archives have the EFI folder name at the top
+   level.
+3. Create `com.apple.recovery.boot/` next to `EFI/` using
+   [macrecovery](https://github.com/acidanthera/OpenCorePkg/tree/master/Utilities/macrecovery),
+   or build it from the full `InstallAssistant.pkg`.
+   - Sequoia: `python3 macrecovery.py -b Mac-7BA5B2D9E42DDD94 -m 00000000000000000 -os latest download`
+   - Tahoe: `python3 macrecovery.py -b Mac-CFF7D910A743CAAF -m 00000000000000000 -os latest download`
+4. Keep the matching `WhateverXe-Graphics-0.4.6.pkg` on another USB or drive for
+   post-install.
+5. Boot with F12, select the USB drive, then select `com.apple.recovery.boot`
+   (macOS Base System) in the OpenCore picker.
+6. In recovery, connect USB tethering (HoRNDIS) or Wi-Fi if available and open
+   Utilities -> Terminal.
+7. Identify the destination APFS container with `diskutil list`. Do not touch the
+   Windows or Fedora partitions or their EFI folders.
+8. Install macOS from the installer you prepared, or use Reinstall macOS. On the
+   tested board IDs, Apple's recovery catalog stopped at 15.6.1 for Sequoia and
+   26.6.2 for Tahoe; recovery is only the boot vehicle and the installer decides
+   the installed version.
+9. After first boot, install `WhateverXe-Graphics-0.4.6.pkg` and restart. Verify
+   with `system_profiler SPDisplaysDataType`.
+10. Check `system_profiler SPAirPortDataType` and
+    `system_profiler SPBluetoothDataType`. Fn brightness keys are already configured
+    in the EFI.
+11. Move the EFI to the internal ESP only after the USB setup is stable. Keep
+    `EFI/fedora` and `EFI/Microsoft` intact and back up the existing `BOOTx64.efi`.
+    Booting OpenCore from GRUB is not recommended because of NVRAM emulation
+    issues.
 
-- **Today:** the menu-bar/Control-Center slider works (PNLF `_UID 19` fix). The Fn keys are
-  **untested**, not proven impossible.
-- **Correction (2026-12-02):** the earlier note here was wrong. `BrightnessKeys` does **not** only
-  react to F14/F15 — its source registers an ACPI device-notification handler on the panel device
-  (found by `_ADR 0x0400`) and turns `Notify(LCD, 0x86/0x87)` into a brightness key event. This
-  machine's DSDT matches that pattern exactly: `Device (LCD)` under `\_SB.PC00.GFX0` with
-  `_ADR 0x0400`, `_BCL`/`_BCM`, and `BRT6` emitting `Notify(LCD, 0x86)` / `Notify(LCD, 0x87)`,
-  reached via `_Q66 → NEVT → SMIE → SMEE → EV6 → BRT6`. `BrightnessKeys 1.0.4` is already enabled
-  in all EFIs here.
-- **Next step (cheap):** boot Sequoia, press Fn+F11/F12 (this Dell maps brightness there; Fn+F1/F2
-  may also work) and watch the slider/OSD. Then
-  `log show --last 2m --predicate 'eventMessage CONTAINS "brkeys"'` with a DEBUG
-  `BrightnessKeys` build to see whether the handler fires.
-- **Important:** the DSDT has **no** `PNLF` device of its own (only an unrelated 16-bit field named
-  `PNLF`), so "use the Dell PNLF" is not an option — the injected ACDT `SSDT-PNLF` with
-  `_UID 0x13` stays, it is what makes the slider work under WhateverXe.
-- **Done when:** Fn+F11/F12 change brightness and the slider stays in sync.
-- **Fallback:** current state; the slider and `brightness` CLI cover daily use.
+## Verify checksums
 
-### 3. AirDrop / Handoff / Continuity
+Each EFI folder has `EFI/SHA256SUMS.txt` with paths relative to `EFI/`. The
+manifest does not list itself.
 
-- **Today:** not working yet — but this is **not a dead end on this card**. AWDL is not implemented
-  in the released driver builds; the AWDL/P2P code in `AirPort_RTW88` is still experimental and
-  under active development by the driver author. Some Realtek cards are already reported to do
-  **AWDL/AirDrop on Tahoe only**, and the plan for this machine is to add AWDL/AirDrop here once a
-  build supports it (the driver already supports Tahoe 26.x).
-- **Root cause of the current gap:** AirDrop needs **AWDL** (Wi-Fi peer-to-peer) plus **BLE**
-  (Bluetooth). Bluetooth on this machine is solved (#1); the missing half is AWDL in the Realtek
-  driver — plain 802.11 data connections are not enough.
-- **Plan:** track upstream `AirPort_RTW88` releases (and the Realtek-AirPort-Family releases), test
-  new builds on Tahoe when available, and report results. Keep Bluetooth working so the BLE half is
-  ready.
-- **Alternative today:** a card swap — M.2 2230 with a natively supported Broadcom (e.g. BCM94360NG /
-  DW1560) gives AirDrop, Handoff, Continuity and Apple Watch unlock with no kext at all; check first
-  that BIOS/Secure Boot does not whitelist the slot.
-- **Interim:** USB tethering / SMB for file transfer; `AirPort_RTW88 2.0.1` for internet.
-- **Done when:** AirDrop works laptop ↔ iPhone and Handoff clipboard works.
+```sh
+cd EFI-Sequoia/EFI && sha256sum -c SHA256SUMS.txt
+cd EFI-Tahoe/EFI && sha256sum -c SHA256SUMS.txt
+```
 
-### 4. Sleep / wake
+Expected result: 485 `OK` lines for Sequoia and 474 `OK` lines for Tahoe.
 
-- **Today (tested 2026-12-02 on Sequoia 15.8.3):** with `SSDT-DEEPIDLE` + `S0ixStandby 0.6.7`
-  (labrouss) and `pmset -a hibernatemode 0 standby 0 powernap 0 tcpkeepalive 0`, macOS **does**
-  enter Deep Idle sleep: `IOPMDeepIdleSupported = Yes`, `IOPMSystemSleepType = 7`, and
-  `pmset -g log` shows `Wake … from Deep Idle` with `WakeTime: 0.508 sec`.
-- **But it is not a real sleep yet:** the fan keeps running (the package likely never reaches
-  S0ix — SLP_S0 has not been measured yet), and **Wi-Fi does not come back after wake**: the
-  interface stays On but scans return zero networks until a reboot. `AirPort_RTW88` does not
-  re-initialise the radio after the power transition (upstream only documents Intel
-  `AirportItlwm` reconnecting after wake).
-- **Diagnosis on this machine:** no sleep assertions block it (`PreventUserIdleSystemSleep = 0`)
-  and the DSDT has a real `PDS0`-style `LPS0` device (`_CID PNP0D80`), so the missing piece was
-  exactly the Darwin-side `\_SB.LPS0` / `\_GPE.LXEN` methods that `SSDT-DEEPIDLE` provides
-  (they are methods, not a second device — no conflict with the firmware's PEPD).
-- **Next steps:** measure `S0ix (SLP_S0)` (`s0ix-status.sh` / `s0ix-test.sh sleep 120`) and read
-  `Last SLP_S0 blockers at halt`; the usual Tiger Lake blockers are the ISH (`-s0ixishpm`), the
-  HD Audio controller (`-s0ixhdapm`) and driver-less PCI devices (`-s0ixd3`). Then attack the
-  Wi-Fi-after-wake problem (reload the driver, or accept reboot).
-- **Shipping note:** the EFIs released here do **not** include `SSDT-DEEPIDLE`/`S0ixStandby` —
-  sleep is opt-in and experimental.
-- **Risk:** on 4 GB a truncated hibernation image can corrupt the APFS volume; `hibernatemode 0`
-  (no hibernation image) avoids that and is what S0ixStandby expects.
+## Tahoe notes
 
-### How to help
+- `EFI-Tahoe/` has not been boot-tested. It keeps `-v` in boot-args for the first
+  test.
+- If the internal eDP panel stays dark when macOS takes over the boot screen
+  (upstream issue #261), try boot-arg `-wex-tgl-edp-keep`. It may lower color depth.
+- The dotted pointer issue on this Intel graphics configuration (upstream issue
+  #256, reported on identical i3-1115G4 / `0x9A78` hardware) is still open
+  upstream. Zoom is the known workaround.
+- Tahoe is the last major macOS release for Intel Macs.
 
-Open an Issue with the `log show` excerpt and the exact EFI variant you booted. Reports from the twin
-hardware (Samsung NP550XDA, same i3-1115G4 / `0x9A78`) are welcome too.
+## Project history
 
-## Install outline (recovery method, 16 GB stick)
-
-1. Format a USB (≥16 GB) **FAT32** (GPT).
-2. Copy the unzipped EFI folder (`EFI-Sequoia-MBP164/EFI` for Sequoia, `EFI-Tahoe/EFI` for Tahoe)
-   to the USB root — the release ZIPs have the folder name as their top level, so do not extract
-   one level too deep.
-3. Get the recovery folder `com.apple.recovery.boot/` (BaseSystem.dmg + chunklist) — download with
-   [macrecovery](https://github.com/acidanthera/OpenCorePkg/tree/master/Utilities/macrecovery)
-   (`python3 macrecovery.py -b Mac-7BA5B2D9E42DDD94 -m 00000000000000000 -os latest download` for
-   Sequoia, `Mac-CFF7D910A743CAAF` for Tahoe) or build it from the full `InstallAssistant.pkg`,
-   and copy the folder to the USB root next to `EFI/`.
-4. Keep `WhateverXe-Graphics-*.pkg` somewhere reachable (second USB / HDD) for post-install —
-   **0.4.5 for WhateverXe 0.8.6**, 0.4.4 for 0.8.3. They must match.
-
-**Install**
-
-5. Boot → **F12** → USB → OpenCore picker → `com.apple.recovery.boot` (macOS Base System).
-6. In recovery: connect **USB tethering** (HoRNDIS) or Wi-Fi if it comes up → Utilities → Terminal.
-7. Identify disks: `diskutil list` (internal NVMe = 238 GB; the Linux `nvme0n1p4` is the APFS
-   container on that disk). Erase that container from Disk Utility, or
-   `diskutil apfs deleteContainer` + re-create — **never touch the Windows/Fedora slices**.
-8. Run the installer you have (recommended: install `InstallAssistant.pkg` on an existing macOS with
-   `installer -pkg … -target /`, get `/Applications/Install macOS Sequoia.app`, then
-   `startosinstall --volume /Volumes/<target> --agreetolicense`), **or** use *Reinstall macOS*
-   online (the version served depends on Apple's recovery catalog: 15.6.1 for Sequoia, 26.6.2 for
-   Tahoe on the tested board-ids).
-9. After first boot → install `WhateverXe-Graphics-0.4.5.pkg` → restart. Verify with
-   `system_profiler SPDisplaysDataType` (VRAM, `Metal 2`).
-10. Wi-Fi and Bluetooth are already configured in the EFI; verify with
-    `system_profiler SPAirPortDataType` and `system_profiler SPBluetoothDataType`. If Bluetooth is
-    still Off, re-check the two-step recipe above.
-11. When everything is stable, move the EFI to the internal ESP (`nvme0n1p1`): add `EFI/OC` +
-    `EFI/BOOT` alongside `EFI/fedora` and `EFI/Microsoft` (do not overwrite them; back up the
-    existing `BOOTx64.efi`). Chainloading OpenCore from GRUB is **not recommended** (NVRAM
-    emulation issues). Booting from the USB stick is fine if you prefer — that is what this
-    machine does today.
-
-### USB size warning
-
-`createinstallmedia` failed on a 16 GB stick: *"not large enough … an additional 1.76 GB is
-needed."* Use **≥32 GB** if you want a full `createinstallmedia` installer USB. The recovery
-method above fits on 16 GB.
-
-## Known Tahoe-specific notes (from upstream research)
-
-- WhateverXe **0.8.6** + Graphics **0.4.5** is the tested pairing; README: "Tahoe 26.7 or newer".
-- If the internal eDP goes dark when macOS takes over from the boot screen (upstream issue #261,
-  0.8.6, Tiger Lake laptops), add boot-arg **`-wex-tgl-edp-keep`** (may retain a lower color depth).
-- Pointer drawn "dotted" once acceleration is active (upstream issue #256 — **same i3-1115G4 /
-  0x9A78 hardware on a Samsung NP550XDA**): open upstream; workaround: Zoom.
-- For sleep on TGL (if you ever go there): upstream issue #199 documents hibernation
-  (`hibernatemode 25`) + HibernationFixup 1.5.4 + `ReservedMemory` 0x8B000 + display-wake
-  boot-args `-nodisplaysleepDC6 -noDC9 dc6config=0`.
-- Recovery catalogs on Apple's servers stop at 26.6.2 for the board-ids tested — that is fine:
-  the recovery is only a boot vehicle; the installed version is decided by the installer you run.
-- Tahoe is the **last major macOS for Intel**.
+This repository started as a Monterey 12.7.6 EFI for the same laptop. The original
+guide is kept at [`docs/README-monterey.md`](docs/README-monterey.md) with the
+`EFI-Dell-3511-Monterey/` folder. Version v1.2 documented Sequoia 15.8.3 with the
+legacy `AirPort_RTW88` Wi-Fi stack. Version v1.3 updates the Sequoia EFI to the
+native AirportRTW stack, adds BroadTek, fixes the Fn brightness patch, ships
+WhateverXe 0.8.7, and aligns the Tahoe EFI.
 
 ## Credits
 
 - [WhateverXe](https://github.com/b00t0x/WhateverXe) and
-  [WhateverXe-Graphics](https://github.com/b00t0x/WhateverXe-Graphics) by b00t0x — the graphics
-  stack used here. The PNLF `_UID 19` requirement was documented upstream in issue #211.
-- [AMFIAnchor](https://github.com/b00t0x/AMFIAnchor) by b00t0x — anchor-based AMFI trust for
-  the signed Graphics payloads.
+  [WhateverXe-Graphics](https://github.com/b00t0x/WhateverXe-Graphics) by b00t0x.
+  The PNLF `_UID 19` requirement is documented upstream in issue #211.
+- [AMFIAnchor](https://github.com/b00t0x/AMFIAnchor) by b00t0x.
+- [AirportRTW](https://github.com/souissiak1-maker/AirportRTW) (senmiko lineage)
+  for the native AirportRTW driver.
 - [AirPort_RTW88](https://github.com/xnoah222/AirPort_RTW88) /
-  [Realtek-AirPort-Family](https://github.com/xnoah222/Realtek-AirPort-Family) (xnoah222) — the
-  Realtek Wi-Fi driver + legacy stack that works on Sequoia here, and
-  [AirportRTW](https://github.com/souissiak1-maker/AirportRTW) (senmiko lineage) — kept as the
-  disabled fallback.
-- [S0ixStandby](https://github.com/labrouss/S0ixStandby) by labrouss — Deep Idle (S0ix) sleep on
-  Intel laptops; used to find out where sleep stops on this machine (not shipped in the EFIs).
-- [RealtekBluetoothFirmware](https://github.com/thegwchr/RealtekBluetoothFirmware) by thegwchr —
-  firmware upload for the Realtek BT combo; the working configuration (order + NVRAM) is documented
-  above.
-- OpenCorePkg, Lilu, VirtualSMC, AppleALC, VoodooPS2, BrightnessKeys, RestrictEvents, ECEnabler,
-  CPUFriend, RTCMemoryFixup, BlueToolFixup by acidanthera and contributors; HoRNDIS by jwise.
-- USB map made with USBToolBox; SMBIOS made with GenSMBIOS (identities removed in this repo).
-- Hardware references: Samsung NP550XDA (identical i3-1115G4 / 9A78) and Dell Inspiron 3520
-  (identical RTL8821CE / 0bda:c829) community EFIs.
+  [Realtek-AirPort-Family](https://github.com/xnoah222/Realtek-AirPort-Family) by
+  xnoah222 for the legacy Realtek Wi-Fi stack kept as a disabled fallback.
+- BroadTek by FranciumOS (`org.franciumos.BroadTek`), derived from
+  [FranciumOS-org/BroadTek](https://github.com/FranciumOS-org/BroadTek).
+- [RealtekBluetoothFirmware](https://github.com/thegwchr/RealtekBluetoothFirmware)
+  by thegwchr for the Realtek Bluetooth firmware upload.
+- [S0ixStandby](https://github.com/labrouss/S0ixStandby) by labrouss, used for the
+  sleep experiments and not shipped here.
+- OpenCorePkg, Lilu, VirtualSMC, AppleALC, VoodooPS2, BrightnessKeys,
+  RestrictEvents, ECEnabler, CPUFriend, RTCMemoryFixup, BlueToolFixup by
+  acidanthera and contributors; HoRNDIS by jwise.
+- USB map created with USBToolBox; SMBIOS generated with GenSMBIOS.
 
 ## License
 
-EFI configs are your own responsibility; each kext/driver keeps its upstream license
-(GPL-2.0 for AirportRTW; WhateverXe BSD-3-Clause; see each project). No Apple software is
-distributed in this repository. The release asset links point to Apple's own servers for
-recovery; `InstallAssistant.pkg` installers must be fetched from Apple (see
-[mrmacintosh.com](https://mrmacintosh.com/macos-tahoe-26-full-installer-database-download-directly-from-apple/)).
+EFI configurations are used at your own risk. Each kext and driver keeps its
+upstream license. No Apple software is distributed in this repository. Installer
+packages must be obtained from Apple.
 
 Dokumentasi Bahasa Indonesia: [`README.id.md`](README.id.md)
